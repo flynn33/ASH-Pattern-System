@@ -10,7 +10,7 @@ The averaging operator is the fundamental tool for projecting functions on the s
 
 Given:
 - a function `f : F2^9 → R` (a real-valued function on the state space)
-- the codeword set `C ⊂ F2^9`
+- the exact 16-member canonical [codeword subgroup](../core/codeword-set.pseudo.md) `C ⊂ F2^9`, with each element included exactly once
 
 The averaging operator `T` is defined as:
 
@@ -33,6 +33,8 @@ T² = T
 ```
 
 That is, applying the averaging operator twice produces the same result as applying it once. This means `T` is a **projection operator** — it projects functions onto the subspace of C-invariant functions.
+
+For each fixed `d ∈ C`, the equation `a XOR b = d` has exactly 16 ordered solutions in `C × C`. Each choice of `a` fixes `b = a XOR d` by subgroup closure. A second pass therefore assigns each translate weight `16 / 256 = 1 / 16`, just as the first pass does. A subset, repeated entry, or alternative embedding is outside this operation.
 
 ## Projection onto C-invariant functions
 
@@ -59,7 +61,7 @@ The averaging operator provides the algebraic foundation for:
 ```text
 FUNCTION averaging_operator(f, x, codeword_set C) -> Real
     PRECONDITION: x ∈ F2^9
-    PRECONDITION: C ⊂ F2^9, C is non-empty
+    PRECONDITION: C is the exact canonical 16-element subgroup of F2^9, each word once
 
     sum = 0
     FOR EACH c IN C

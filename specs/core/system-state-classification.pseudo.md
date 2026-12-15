@@ -1,4 +1,4 @@
-# System-State Classification — canonical specification (1.0 release candidate)
+# System-State Classification — canonical specification (2.0 development)
 
 ## Purpose
 
@@ -100,6 +100,10 @@ END ENUM
 - No transition, recovery mutation, fallback, or de-escalation is permitted.
 - Diagnostic chain is frozen and exportable.
 
+## Runtime modes
+
+Use a single mode from NORMAL, CONTAINED, FAILED and SAFE_HALT. A caller must supply the active mode. The compact conformance cases use NORMAL when the field is omitted. The explicit mode FAILED represents exhausted automated recovery. An allowed state cannot override a restricted runtime. A frozen safe-halt record remains terminal on subsequent requests, as specified by containment-safe-failure-semantics.
+
 ## Pseudocode
 
 ```text
@@ -113,12 +117,20 @@ FUNCTION classify_system_state(normalized: NormalizedInput, context: Operational
         RETURN blocked_assessment("invalid operational context")
     END IF
 
-    IF runtime.is_in_safe_halt THEN
+    IF runtime NOT IN {NORMAL, CONTAINED, FAILED, SAFE_HALT} THEN
+        RETURN blocked_assessment("invalid runtime mode")
+    END IF
+
+    IF runtime == SAFE_HALT THEN
         RETURN assessment(class = SAFE_HALT)
     END IF
 
-    IF runtime.is_in_containment THEN
+    IF runtime == CONTAINED THEN
         RETURN assessment(class = CONTAINED)
+    END IF
+
+    IF runtime == FAILED THEN
+        RETURN assessment(class = FAILED)
     END IF
 
     current = normalized.state

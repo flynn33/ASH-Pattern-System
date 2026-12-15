@@ -1,0 +1,17 @@
+{
+  "canonical-data/2.0/codewords.json": "71fe3475a9dd9814a4dfcd845c5135003dc404a9b6539abe86d309c12060c68e",
+  "canonical-data/2.0/orbits.json": "090916ec38a983c41a5c00a9996ac49e849184cffaa9ce7a346a9394a5a01069",
+  "canonical-data/2.0/realms.json": "e43bce16d1e5c11c894d755607ff68e6c4586464e9fe654c68b46d1b7427cd7e",
+  "canonical-data/2.0/transitions.json": "d94257d2a660f62d2f7a49b0da5c524b50be8f962be65295c7ab958b9b878d4d",
+  "canonical-data/2.0/fallback-policy-definitions.json": "53dce7aa53617ac79c6a86c85e6649fc449bbeaf955cad31eb24aa5a96cb6016",
+  "canonical-data/2.0/mathematical-properties.json": "a4a8d9ce2684307a827ec12c6040e91876afbd899b32dd599afac30621e0273c",
+  "canonical-data/2.0/rule-registry.json": "65398d29701bdf7b02ed1a00c9b184460789160d6da06812568e9df4a474bff8",
+  "specs/core/ash-state-space.pseudo.md": "c4518ca67848c6503bc0cb00cce31317c6d9210dd5763917b956920d1da5a5ad",
+  "specs/core/codeword-set.pseudo.md": "b8a3cdafabd2dc3e8690255fd8a235116371bd9e2ad2e87089559e2c484ede05",
+  "specs/core/state-admissibility.pseudo.md": "2268e3437bb18494ec7d77226f6a641b3557bf86c76f9ac7d2d8738c67c9a296",
+  "specs/core/system-state-classification.pseudo.md": "60aca83b62498243ef6f0ec212625ec3a3450f28f5cdcf36d46b8614c54790cd",
+  "specs/registries/fallback-policy-registry.md": "a902953dd49286096a663d64bf42eb86412bfee10425cdac3575aaefdd1af9af",
+  "specs/algorithms/axiom-evaluation.pseudo.md": "0f205842840399aaf08932e20cde34761874a3296b260f139dc6a04df0e707ba",
+  "specs/algorithms/averaging-operator-semantics.pseudo.md": "4e1cd3242b83c242a4dd8b918e19b58da4375840332f69b16ce1d2afc3d44fe8",
+  "specs/algorithms/branching-semantics.pseudo.md": "795d3815c2d3456acba72f93be73ebb41009dd32340518c31934374d30e70588"
+}

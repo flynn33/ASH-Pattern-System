@@ -3,7 +3,7 @@
     "awaiting_resolution": true,
     "containment_time": "2026-10-11T00:00:00Z",
     "diagnostic": {
-      "chain_root_diagnostic_id": "APS-DIAG-29BDF38D1F32F89D98D60837",
+      "chain_root_diagnostic_id": "APS-DIAG-350C4A615E2BB82AAB88D0CE",
       "details": {
         "awaiting_resolution": true,
         "restricted_operations": [
@@ -18,11 +18,11 @@
         "Recovery validation failed; only diagnostic inspection is permitted while containment awaits an explicit resolution."
       ],
       "occurrence_metadata": null,
-      "parent_diagnostic_id": "APS-DIAG-325482C097E6FD85D1D38ADE",
+      "parent_diagnostic_id": "APS-DIAG-3FEBCDA88F9B9280020A64D9",
       "rule_ids": [
         "ASH-CONTAINMENT-001"
       ],
-      "schema_version": "1.0",
+      "schema_version": "2.0",
       "sequence_number": 5,
       "severity": "ERROR",
       "stage": "CONTAIN",
@@ -31,12 +31,12 @@
     },
     "full_diagnostic_chain": [
       {
-        "chain_root_diagnostic_id": "APS-DIAG-29BDF38D1F32F89D98D60837",
+        "chain_root_diagnostic_id": "APS-DIAG-350C4A615E2BB82AAB88D0CE",
         "details": {
-          "candidate": "000011110",
+          "candidate": "000011101",
           "input_status": "WELL_FORMED"
         },
-        "diagnostic_id": "APS-DIAG-29BDF38D1F32F89D98D60837",
+        "diagnostic_id": "APS-DIAG-350C4A615E2BB82AAB88D0CE",
         "diagnostic_kind": "INPUT_VALIDATION",
         "disposition": "RECORDED",
         "notes": [
@@ -47,7 +47,7 @@
         "rule_ids": [
           "ASH-DIAGNOSTIC-001"
         ],
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "sequence_number": 1,
         "severity": "INFO",
         "stage": "PARSE",
@@ -55,25 +55,25 @@
         "summary": "Candidate parsing succeeded"
       },
       {
-        "chain_root_diagnostic_id": "APS-DIAG-29BDF38D1F32F89D98D60837",
+        "chain_root_diagnostic_id": "APS-DIAG-350C4A615E2BB82AAB88D0CE",
         "details": {
-          "candidate": "000011110",
+          "candidate": "000011101",
           "codeword_id": "APS-CW-01",
           "state_class": "CORRECTABLE",
           "target": "000000000"
         },
-        "diagnostic_id": "APS-DIAG-251268B2DD1C32A0A94657A5",
+        "diagnostic_id": "APS-DIAG-B94302DDFDA53054DEE18020",
         "diagnostic_kind": "STATE_ASSESSMENT",
         "disposition": "RECORDED",
         "notes": [
-          "The validated context permits target 000000000; candidate 000011110 reaches it by canonical codeword APS-CW-01."
+          "The validated context permits target 000000000; candidate 000011101 reaches it by canonical codeword APS-CW-01."
         ],
         "occurrence_metadata": null,
-        "parent_diagnostic_id": "APS-DIAG-29BDF38D1F32F89D98D60837",
+        "parent_diagnostic_id": "APS-DIAG-350C4A615E2BB82AAB88D0CE",
         "rule_ids": [
           "ASH-DIAGNOSTIC-001"
         ],
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "sequence_number": 2,
         "severity": "WARNING",
         "stage": "ASSESS",
@@ -81,25 +81,25 @@
         "summary": "Candidate has a declared correction path"
       },
       {
-        "chain_root_diagnostic_id": "APS-DIAG-29BDF38D1F32F89D98D60837",
+        "chain_root_diagnostic_id": "APS-DIAG-350C4A615E2BB82AAB88D0CE",
         "details": {
-          "candidate": "000011110",
+          "candidate": "000011101",
           "codeword_id": "APS-CW-01",
           "state_class": "CORRECTABLE",
           "target": "000000000"
         },
-        "diagnostic_id": "APS-DIAG-377A837F4B04CC4534D4E29B",
+        "diagnostic_id": "APS-DIAG-55743AF389A5C372F542611D",
         "diagnostic_kind": "CLASSIFICATION",
         "disposition": "RECORDED",
         "notes": [
-          "The validated context permits target 000000000; candidate 000011110 reaches it by canonical codeword APS-CW-01."
+          "The validated context permits target 000000000; candidate 000011101 reaches it by canonical codeword APS-CW-01."
         ],
         "occurrence_metadata": null,
-        "parent_diagnostic_id": "APS-DIAG-251268B2DD1C32A0A94657A5",
+        "parent_diagnostic_id": "APS-DIAG-B94302DDFDA53054DEE18020",
         "rule_ids": [
           "ASH-DIAGNOSTIC-001"
         ],
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "sequence_number": 3,
         "severity": "WARNING",
         "stage": "CLASSIFY",
@@ -107,25 +107,25 @@
         "summary": "Candidate has a declared correction path"
       },
       {
-        "chain_root_diagnostic_id": "APS-DIAG-29BDF38D1F32F89D98D60837",
+        "chain_root_diagnostic_id": "APS-DIAG-350C4A615E2BB82AAB88D0CE",
         "details": {
-          "candidate": "000011110",
+          "candidate": "000011101",
           "correction_succeeded": false,
           "post_assessment": "CORRECTABLE",
           "target": "000000000"
         },
-        "diagnostic_id": "APS-DIAG-325482C097E6FD85D1D38ADE",
+        "diagnostic_id": "APS-DIAG-3FEBCDA88F9B9280020A64D9",
         "diagnostic_kind": "RECOVERY",
         "disposition": "RECORDED",
         "notes": [
           "The correction attempt did not produce the declared stable target; the observed candidate remains correctable and requires escalation."
         ],
         "occurrence_metadata": null,
-        "parent_diagnostic_id": "APS-DIAG-377A837F4B04CC4534D4E29B",
+        "parent_diagnostic_id": "APS-DIAG-55743AF389A5C372F542611D",
         "rule_ids": [
           "ASH-DIAGNOSTIC-001"
         ],
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "sequence_number": 4,
         "severity": "ERROR",
         "stage": "RECOVER",
@@ -133,7 +133,7 @@
         "summary": "Correction failed post-recovery validation"
       },
       {
-        "chain_root_diagnostic_id": "APS-DIAG-29BDF38D1F32F89D98D60837",
+        "chain_root_diagnostic_id": "APS-DIAG-350C4A615E2BB82AAB88D0CE",
         "details": {
           "awaiting_resolution": true,
           "restricted_operations": [
@@ -148,11 +148,11 @@
           "Recovery validation failed; only diagnostic inspection is permitted while containment awaits an explicit resolution."
         ],
         "occurrence_metadata": null,
-        "parent_diagnostic_id": "APS-DIAG-325482C097E6FD85D1D38ADE",
+        "parent_diagnostic_id": "APS-DIAG-3FEBCDA88F9B9280020A64D9",
         "rule_ids": [
           "ASH-CONTAINMENT-001"
         ],
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "sequence_number": 5,
         "severity": "ERROR",
         "stage": "CONTAIN",
@@ -161,12 +161,12 @@
       }
     ],
     "original_diagnostic": {
-      "chain_root_diagnostic_id": "APS-DIAG-29BDF38D1F32F89D98D60837",
+      "chain_root_diagnostic_id": "APS-DIAG-350C4A615E2BB82AAB88D0CE",
       "details": {
-        "candidate": "000011110",
+        "candidate": "000011101",
         "input_status": "WELL_FORMED"
       },
-      "diagnostic_id": "APS-DIAG-29BDF38D1F32F89D98D60837",
+      "diagnostic_id": "APS-DIAG-350C4A615E2BB82AAB88D0CE",
       "diagnostic_kind": "INPUT_VALIDATION",
       "disposition": "RECORDED",
       "notes": [
@@ -177,7 +177,7 @@
       "rule_ids": [
         "ASH-DIAGNOSTIC-001"
       ],
-      "schema_version": "1.0",
+      "schema_version": "2.0",
       "sequence_number": 1,
       "severity": "INFO",
       "stage": "PARSE",
@@ -192,6 +192,6 @@
     "trigger": "FALLBACK_FAILURE"
   },
   "id": "APS-DIAG-96BA57CB6263F3F0C682EE43",
-  "product_version": "1.0.0-rc.3",
-  "schema_version": "1.0"
+  "product_version": "2.0.0-dev.1",
+  "schema_version": "2.0"
 }

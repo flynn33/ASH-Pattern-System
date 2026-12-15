@@ -1,5 +1,24 @@
 # ASH Pattern System
 
+## 2.0.0-dev.1 · 2026-12-15
+
+This development version aligns the fourth generator and all derived tables with ASH-Model 1.1.0. See [Migration](MIGRATION-GUIDE.md) before interpreting any saved identifier. This is an unreleased, incompatible change.
+
+### Verify the development version
+
+Run from this directory with Python 3.10 or later. Only the existing product automation and test suite use Python. No application runtime is included.
+
+```sh
+python3 tools/product/verify_canonical_data.py
+python3 tools/product/verify_conformance_corpus.py
+python3 tools/product/validate_schemas.py
+python3 tools/product/validate_rule_registry.py
+python3 tools/product/validate_traceability.py
+python3 -m unittest discover -s tools/product/tests -v
+```
+
+The fixed tables and development metadata are supplied. For deliberate regeneration in a disposable copy, run `python3 tools/product/generate_conformance_corpus.py` and then `python3 tools/product/generate_canonical_data.py`. The corpus generator replaces its 2.0 output directory. The Git migration keeps the earlier versioned assets, historical validation reports and old release archive under `release/history/supplied-1.0/`. The standalone development bundle contains only the active files. See [test references](tools/product/tests/reference/README.md) for legacy test scope.
+
 ## Canonical Agnostic Repository
 
 This repository is the platform-neutral, language-neutral specification baseline for the ASH Pattern System.
@@ -56,15 +75,15 @@ This repository does not define:
 - `tools/product/` — standard-library product generation, validation, conformance, and archive tooling
 - `wiki/` — GitHub Wiki source pages aligned to canonical repository content
 - `governance/` — repository rules, protected handoff/governance policy, and math-change notes
-- `.github/workflows/` — repository agent workflows
+- `.github/scripts/` — original repository checks
 - `.github/scripts/` — repository agent scripts
-- `completion-evidence/` — temporary completion evidence, protected-surface baseline, and verification reports
+- `completion-evidence/` — traceability matrix for this local revision
 
 ## Intended use
 
 An implementation agent should use this repository as the semantic authority for ASH Pattern System behavior.
 
-Current specification candidate: **1.0.0-rc.3**. Read the [explicit normative reconciliation](PUBLIC-SPECIFICATION-API.md#100-rc3-normative-reconciliation) before applying older module, invariant, topology-expansion, or registry prose. It identifies exactly which conflicting clauses are superseded by the existing context-bound and structural model; unaffected requirements remain binding. Diagnostic schemas reject blank explanation fields while semantic validation checks identity, chain integrity, and meaning.
+Current local specification version is **2.0.0-dev.1**. Read the [explicit normative reconciliation](PUBLIC-SPECIFICATION-API.md#100-rc3-normative-reconciliation) before applying older module, invariant, topology-expansion, or registry prose. It identifies exactly which conflicting clauses are superseded by the existing context-bound and structural model; unaffected requirements remain binding. Diagnostic schemas reject blank explanation fields while semantic validation checks identity, chain integrity, and meaning.
 
 If an implementation disagrees with this repository, the specification here wins. If repository wording drifts internally, the repository must be corrected to match its canonical baseline.
 

@@ -2,7 +2,7 @@
 
 The ASH Pattern System repository is the canonical, platform-neutral specification baseline for resilient software semantics.
 
-**Current candidate: 1.0.0-rc.3.** The [public specification API](https://github.com/flynn33/ASH-Pattern-System/blob/main/PUBLIC-SPECIFICATION-API.md) records exact precedence for older conflicting references. Diagnostic schemas reject blank explanations; semantic validation still checks meaningful content, identity, and causal safety chains. Prior release evidence remains historical.
+**Local development version: 2.0.0-dev.1.** The [public specification API](../PUBLIC-SPECIFICATION-API.md) records exact precedence for older conflicting references. Diagnostic schemas reject blank explanations; semantic validation still checks meaningful content, identity, and causal safety chains. Prior release evidence remains historical.
 
 ## Canonical Status Snapshot
 
@@ -11,9 +11,9 @@ The ASH Pattern System repository is the canonical, platform-neutral specificati
 | Math baseline | Canonical and aligned to `F2^9` |
 | Core semantics | Active canonical layer |
 | Contracts and verification | Active conformance layer |
-| Governance and GitHub agents | Active enforcement layer |
+| Governance and GitHub agents | Original scripts retained, hosted enforcement unverified |
 | Downstream handoff templates | Active delivery layer |
-| Main repository mode | Maintenance mode (canonical corrections and governance upkeep) |
+| Main repository mode | Local development copy |
 
 ## Architecture At A Glance
 

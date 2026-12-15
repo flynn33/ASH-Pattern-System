@@ -24,7 +24,7 @@ def record_schema() -> dict[str, Any]:
     text = {"type": "string", "minLength": 1, "pattern": r"^[\s\S]*\S[\s\S]*$"}
     diagnostic_id = {"type": "string", "pattern": ID_PATTERN}
     properties = {
-        "schema_version": {"type": "string", "const": "1.0"},
+        "schema_version": {"type": "string", "const": "2.0"},
         "diagnostic_id": diagnostic_id,
         "diagnostic_kind": {"type": "string", "enum": list(KINDS)},
         "severity": {"type": "string", "enum": list(SEVERITIES)},
@@ -83,7 +83,7 @@ def identity(record: dict[str, Any]) -> str:
 def make_record(payload: dict[str, Any], parent: dict[str, Any] | None = None,
                 occurrence_metadata: dict[str, Any] | None = None) -> dict[str, Any]:
     diagnostic_id = identity(payload)
-    return {**semantic_payload(payload), "schema_version": "1.0", "diagnostic_id": diagnostic_id,
+    return {**semantic_payload(payload), "schema_version": "2.0", "diagnostic_id": diagnostic_id,
             "parent_diagnostic_id": parent["diagnostic_id"] if parent else None,
             "chain_root_diagnostic_id": parent["chain_root_diagnostic_id"] if parent else diagnostic_id,
             "sequence_number": parent["sequence_number"] + 1 if parent else 1,
@@ -91,7 +91,7 @@ def make_record(payload: dict[str, Any], parent: dict[str, Any] | None = None,
 
 
 def wrapper(record: dict[str, Any], product_version: str) -> dict[str, Any]:
-    return {"schema_version": "1.0", "product_version": product_version,
+    return {"schema_version": "2.0", "product_version": product_version,
             "id": record["diagnostic_id"], "data": record}
 
 

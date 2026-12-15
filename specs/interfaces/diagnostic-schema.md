@@ -1,4 +1,4 @@
-# Diagnostic Schema — canonical specification (1.0.0-rc.3)
+# Diagnostic Schema — canonical specification (2.0.0-dev.1)
 
 ## Shared record and transport envelope
 
@@ -6,7 +6,7 @@ Every diagnostic uses this record, including standalone assessments and every st
 
 ```text
 TYPE DiagnosticEnvelope
-    schema_version             : String ("1.0")
+    schema_version             : String ("2.0")
     diagnostic_id              : String
     diagnostic_kind            : DiagnosticKind
     severity                   : Severity
@@ -24,7 +24,7 @@ TYPE DiagnosticEnvelope
 END TYPE
 ```
 
-`schemas/1.0/diagnostic-envelope.schema.json` validates the transport envelope `{schema_version, product_version, id, data}`. Its `data` is exactly the record above, `id = data.diagnostic_id`, and both schema versions are `1.0`. Conformance `expected_output` is the inner record. A consumer must compare every applicable field; the wrapper is a projection, not a reason to omit record fields. Schema validation checks shape. Semantic validation additionally checks identity and chain integrity.
+`schemas/2.0/diagnostic-envelope.schema.json` validates the transport envelope `{schema_version, product_version, id, data}`. Its `data` is exactly the record above, `id = data.diagnostic_id`, and both schema versions are `2.0`. Conformance `expected_output` is the inner record. A consumer must compare every applicable field; the wrapper is a projection, not a reason to omit record fields. Schema validation checks shape. Semantic validation additionally checks identity and chain integrity.
 
 ## Vocabulary
 

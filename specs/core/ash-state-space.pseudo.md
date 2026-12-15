@@ -26,7 +26,7 @@ The state space structure is defined by the **codeword set** `C ⊂ F2^9`, which
 
 ### Observation about the canonical codeword set
 
-All canonical codewords have their 9th coordinate set to `0`. This is a property of the canonical codeword set and does not change the definition of the state space as a full 9-coordinate structure.
+All canonical codewords have their 8th coordinate (`b7`) set to `0`. Eight masks change `b8`. This is a property of the canonical codeword set and does not change the definition of the state space as a full 9-coordinate structure.
 
 ## Canonical state record
 

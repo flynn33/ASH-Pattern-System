@@ -1,0 +1,710 @@
+{
+  "$id": "urn:aps:local:2.0.0-dev.1:schema:codeword",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Versioned APS codeword record.",
+  "enum": [
+    {
+      "data": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "codeword_id": "APS-CW-00",
+        "is_identity": true,
+        "ordering_rank": 0,
+        "signature": "000000000",
+        "weight": 0
+      },
+      "id": "APS-CW-00",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "codeword_id": "APS-CW-01",
+        "is_identity": false,
+        "ordering_rank": 1,
+        "signature": "000011101",
+        "weight": 4
+      },
+      "id": "APS-CW-01",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "codeword_id": "APS-CW-02",
+        "is_identity": false,
+        "ordering_rank": 2,
+        "signature": "001100101",
+        "weight": 4
+      },
+      "id": "APS-CW-02",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "codeword_id": "APS-CW-03",
+        "is_identity": false,
+        "ordering_rank": 3,
+        "signature": "001111000",
+        "weight": 4
+      },
+      "id": "APS-CW-03",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "codeword_id": "APS-CW-04",
+        "is_identity": false,
+        "ordering_rank": 4,
+        "signature": "010101001",
+        "weight": 4
+      },
+      "id": "APS-CW-04",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "codeword_id": "APS-CW-05",
+        "is_identity": false,
+        "ordering_rank": 5,
+        "signature": "010110100",
+        "weight": 4
+      },
+      "id": "APS-CW-05",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "codeword_id": "APS-CW-06",
+        "is_identity": false,
+        "ordering_rank": 6,
+        "signature": "011001100",
+        "weight": 4
+      },
+      "id": "APS-CW-06",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "codeword_id": "APS-CW-07",
+        "is_identity": false,
+        "ordering_rank": 7,
+        "signature": "011010001",
+        "weight": 4
+      },
+      "id": "APS-CW-07",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "codeword_id": "APS-CW-08",
+        "is_identity": false,
+        "ordering_rank": 8,
+        "signature": "100101100",
+        "weight": 4
+      },
+      "id": "APS-CW-08",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "codeword_id": "APS-CW-09",
+        "is_identity": false,
+        "ordering_rank": 9,
+        "signature": "100110001",
+        "weight": 4
+      },
+      "id": "APS-CW-09",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "codeword_id": "APS-CW-10",
+        "is_identity": false,
+        "ordering_rank": 10,
+        "signature": "101001001",
+        "weight": 4
+      },
+      "id": "APS-CW-10",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "codeword_id": "APS-CW-11",
+        "is_identity": false,
+        "ordering_rank": 11,
+        "signature": "101010100",
+        "weight": 4
+      },
+      "id": "APS-CW-11",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "codeword_id": "APS-CW-12",
+        "is_identity": false,
+        "ordering_rank": 12,
+        "signature": "110000101",
+        "weight": 4
+      },
+      "id": "APS-CW-12",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "codeword_id": "APS-CW-13",
+        "is_identity": false,
+        "ordering_rank": 13,
+        "signature": "110011000",
+        "weight": 4
+      },
+      "id": "APS-CW-13",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "codeword_id": "APS-CW-14",
+        "is_identity": false,
+        "ordering_rank": 14,
+        "signature": "111100000",
+        "weight": 4
+      },
+      "id": "APS-CW-14",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "codeword_id": "APS-CW-15",
+        "is_identity": false,
+        "ordering_rank": 15,
+        "signature": "111111101",
+        "weight": 8
+      },
+      "id": "APS-CW-15",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    }
+  ],
+  "product_version": "2.0.0-dev.1",
+  "properties": {
+    "data": {
+      "enum": [
+        {
+          "bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "codeword_id": "APS-CW-00",
+          "is_identity": true,
+          "ordering_rank": 0,
+          "signature": "000000000",
+          "weight": 0
+        },
+        {
+          "bits": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          "codeword_id": "APS-CW-01",
+          "is_identity": false,
+          "ordering_rank": 1,
+          "signature": "000011101",
+          "weight": 4
+        },
+        {
+          "bits": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "codeword_id": "APS-CW-02",
+          "is_identity": false,
+          "ordering_rank": 2,
+          "signature": "001100101",
+          "weight": 4
+        },
+        {
+          "bits": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "codeword_id": "APS-CW-03",
+          "is_identity": false,
+          "ordering_rank": 3,
+          "signature": "001111000",
+          "weight": 4
+        },
+        {
+          "bits": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "codeword_id": "APS-CW-04",
+          "is_identity": false,
+          "ordering_rank": 4,
+          "signature": "010101001",
+          "weight": 4
+        },
+        {
+          "bits": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "codeword_id": "APS-CW-05",
+          "is_identity": false,
+          "ordering_rank": 5,
+          "signature": "010110100",
+          "weight": 4
+        },
+        {
+          "bits": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "codeword_id": "APS-CW-06",
+          "is_identity": false,
+          "ordering_rank": 6,
+          "signature": "011001100",
+          "weight": 4
+        },
+        {
+          "bits": [
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "codeword_id": "APS-CW-07",
+          "is_identity": false,
+          "ordering_rank": 7,
+          "signature": "011010001",
+          "weight": 4
+        },
+        {
+          "bits": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "codeword_id": "APS-CW-08",
+          "is_identity": false,
+          "ordering_rank": 8,
+          "signature": "100101100",
+          "weight": 4
+        },
+        {
+          "bits": [
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "codeword_id": "APS-CW-09",
+          "is_identity": false,
+          "ordering_rank": 9,
+          "signature": "100110001",
+          "weight": 4
+        },
+        {
+          "bits": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "codeword_id": "APS-CW-10",
+          "is_identity": false,
+          "ordering_rank": 10,
+          "signature": "101001001",
+          "weight": 4
+        },
+        {
+          "bits": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "codeword_id": "APS-CW-11",
+          "is_identity": false,
+          "ordering_rank": 11,
+          "signature": "101010100",
+          "weight": 4
+        },
+        {
+          "bits": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          "codeword_id": "APS-CW-12",
+          "is_identity": false,
+          "ordering_rank": 12,
+          "signature": "110000101",
+          "weight": 4
+        },
+        {
+          "bits": [
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "codeword_id": "APS-CW-13",
+          "is_identity": false,
+          "ordering_rank": 13,
+          "signature": "110011000",
+          "weight": 4
+        },
+        {
+          "bits": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "codeword_id": "APS-CW-14",
+          "is_identity": false,
+          "ordering_rank": 14,
+          "signature": "111100000",
+          "weight": 4
+        },
+        {
+          "bits": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          "codeword_id": "APS-CW-15",
+          "is_identity": false,
+          "ordering_rank": 15,
+          "signature": "111111101",
+          "weight": 8
+        }
+      ],
+      "type": "object"
+    },
+    "id": {
+      "enum": [
+        "APS-CW-00",
+        "APS-CW-01",
+        "APS-CW-02",
+        "APS-CW-03",
+        "APS-CW-04",
+        "APS-CW-05",
+        "APS-CW-06",
+        "APS-CW-07",
+        "APS-CW-08",
+        "APS-CW-09",
+        "APS-CW-10",
+        "APS-CW-11",
+        "APS-CW-12",
+        "APS-CW-13",
+        "APS-CW-14",
+        "APS-CW-15"
+      ],
+      "minLength": 1,
+      "type": "string"
+    },
+    "product_version": {
+      "const": "2.0.0-dev.1",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "product_version",
+    "id",
+    "data"
+  ],
+  "title": "APS Codeword",
+  "type": "object"
+}

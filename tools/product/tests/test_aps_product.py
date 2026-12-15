@@ -10,14 +10,14 @@ from tools.product import aps_product
 
 
 class CanonicalMathTests(unittest.TestCase):
-    def test_codewords_are_closed_rank_four_and_preserve_b8(self):
+    def test_codewords_are_closed_rank_four_and_preserve_b7(self):
         codewords = aps_product.canonical_codewords()
         self.assertEqual(16, len(codewords))
         self.assertEqual("000000000", codewords[0])
         self.assertEqual(16, len(set(codewords)))
         self.assertEqual(4, aps_product.gf2_rank([aps_product.bits(value) for value in codewords]))
         for left in codewords:
-            self.assertEqual("0", left[-1])
+            self.assertEqual("0", left[7])
             for right in codewords:
                 self.assertIn(aps_product.xor_signature(left, right), codewords)
 
@@ -59,10 +59,10 @@ class ProductOutputTests(unittest.TestCase):
             aps_product.build_product_tree(root, source_commit="0" * 40)
             report = aps_product.verify_product_tree(root)
             self.assertEqual([], report["errors"])
-            self.assertEqual("1.0.0-rc.3", json.loads((root / "product-manifest.json").read_text())["version"])
-            self.assertTrue((root / "canonical-data/1.0/codewords.json").is_file())
-            self.assertTrue((root / "conformance/1.0/manifest.json").is_file())
-            self.assertTrue((root / "schemas/1.0/ash-state.schema.json").is_file())
+            self.assertEqual("2.0.0-dev.1", json.loads((root / "product-manifest.json").read_text())["version"])
+            self.assertTrue((root / "canonical-data/2.0/codewords.json").is_file())
+            self.assertTrue((root / "conformance/2.0/manifest.json").is_file())
+            self.assertTrue((root / "schemas/2.0/ash-state.schema.json").is_file())
             self.assertTrue((root / "LICENSE").is_file())
 
     def test_conformance_layout_matches_product_package(self):
@@ -88,7 +88,7 @@ class ProductOutputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             aps_product.build_product_tree(root, source_commit="0" * 40)
-            corpus = root / "conformance/1.0"
+            corpus = root / "conformance/2.0"
             for name in required_vector_files:
                 with self.subTest(vector=name):
                     self.assertTrue((corpus / "vectors" / name).is_file())
@@ -110,11 +110,11 @@ class ProductOutputTests(unittest.TestCase):
             root = Path(tmpdir)
             aps_product.build_product_tree(root, source_commit="0" * 40)
             aps_product.build_product_tree(root, source_commit="0" * 40)
-            manifest = json.loads((root / "conformance/1.0/manifest.json").read_text())
+            manifest = json.loads((root / "conformance/2.0/manifest.json").read_text())
             manifest_paths = {entry["path"] for entry in manifest["vectors"]}
             self.assertNotIn("SHA256SUMS", manifest_paths)
             for entry in manifest["vectors"]:
-                path = root / "conformance/1.0" / entry["path"]
+                path = root / "conformance/2.0" / entry["path"]
                 self.assertEqual(entry["sha256"], aps_product.sha256_file(path))
 
     def test_release_manifest_includes_archive_and_file_inventory(self):
@@ -128,7 +128,7 @@ class ProductOutputTests(unittest.TestCase):
             archive_result = aps_product.build_release_archive(staging, output / "aps.zip")
             manifest = aps_product.release_manifest(staging, archive_result, source_commit="0" * 40)
             self.assertEqual("ASH Pattern System", manifest["product_name"])
-            self.assertEqual("1.0.0-rc.3", manifest["version"])
+            self.assertEqual("2.0.0-dev.1", manifest["version"])
             self.assertEqual(archive_result["sha256"], manifest["archive_sha256"])
             self.assertIn("VERSION", {entry["path"] for entry in manifest["files"]})
             self.assertGreater(manifest["included_file_count"], 10)
@@ -139,7 +139,7 @@ class ProductOutputTests(unittest.TestCase):
             (root / "release").mkdir()
             (root / "release" / "artifact.zip").write_text("not indexed\n", encoding="utf-8")
             aps_product.build_product_tree(root, source_commit="0" * 40)
-            index = json.loads((root / "canonical-data/1.0/normative-artifact-index.json").read_text())
+            index = json.loads((root / "canonical-data/2.0/normative-artifact-index.json").read_text())
             indexed_paths = {entry["path"] for entry in index["artifacts"]}
             self.assertNotIn("release/artifact.zip", indexed_paths)
 
@@ -207,10 +207,10 @@ class ProductOutputTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, result.stdout)
             self.assertFalse((output / "staging").exists())
-            self.assertFalse((output / "ash-pattern-system-1.0.0-rc.3.second.zip").exists())
+            self.assertFalse((output / "ash-pattern-system-2.0.0-dev.1.second.zip").exists())
             manifest = json.loads((output / "release-manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(source_commit, manifest["source_commit"])
-            with zipfile.ZipFile(output / "ash-pattern-system-1.0.0-rc.3.zip") as archive:
+            with zipfile.ZipFile(output / "ash-pattern-system-2.0.0-dev.1.zip") as archive:
                 archived_manifest = json.loads(archive.read("product-manifest.json"))
             self.assertEqual(source_commit, archived_manifest["source_commit"])
 
@@ -242,7 +242,7 @@ class ProductOutputTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, result.stdout)
             self.assertEqual(stale_commit, json.loads((root / "product-manifest.json").read_text())["source_commit"])
-            with zipfile.ZipFile(output / "ash-pattern-system-1.0.0-rc.3.zip") as archive:
+            with zipfile.ZipFile(output / "ash-pattern-system-2.0.0-dev.1.zip") as archive:
                 archived_manifest = json.loads(archive.read("product-manifest.json"))
             self.assertEqual(release_commit, archived_manifest["source_commit"])
 

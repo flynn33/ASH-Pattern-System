@@ -1,0 +1,13 @@
+{
+  "data": {
+    "codeword_id": "APS-CW-09",
+    "codeword_signature": "100110001",
+    "is_identity": false,
+    "operation": "XOR",
+    "ordering_rank": 9,
+    "transition_id": "APS-TRANSITION-CW-09"
+  },
+  "id": "APS-TRANSITION-CW-08",
+  "product_version": "2.0.0-dev.1",
+  "schema_version": "2.0"
+}

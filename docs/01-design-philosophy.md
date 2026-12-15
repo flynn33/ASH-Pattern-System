@@ -26,7 +26,7 @@ Only then may a downstream adapter materialize files, modules, services, views, 
 All 9 coordinates participate in the canonical state model.
 Ordinary transitions operate on the full 9-bit state via XOR-by-codeword.
 
-Participating in the state model is distinct from being flipped by a transition: every canonical codeword has weight zero in the ninth coordinate, so XOR-by-codeword transitions leave `b8` unchanged. This is a structural property of the canonical code, not a coordinate-derivation rule — all nine coordinates remain equal participants in state representation, realm identity, and averaging. See [`codeword-set.pseudo.md`](../specs/core/codeword-set.pseudo.md).
+Participating in the state model is distinct from being flipped by a transition: every canonical codeword has weight zero in the eighth coordinate, so XOR-by-codeword transitions leave `b7` unchanged. The ninth coordinate `b8` can change. This is a structural property of the canonical code, not a coordinate-derivation rule — all nine coordinates remain equal participants in state representation, realm identity, and averaging. See [`codeword-set.pseudo.md`](../specs/core/codeword-set.pseudo.md).
 
 ### 5. Stabilization is part of the model
 

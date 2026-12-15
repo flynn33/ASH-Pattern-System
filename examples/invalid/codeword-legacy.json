@@ -1,0 +1,23 @@
+{
+  "data": {
+    "bits": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "codeword_id": "APS-CW-09",
+    "is_identity": false,
+    "ordering_rank": 9,
+    "signature": "100110010",
+    "weight": 4
+  },
+  "id": "APS-CW-09",
+  "product_version": "2.0.0-dev.1",
+  "schema_version": "2.0"
+}

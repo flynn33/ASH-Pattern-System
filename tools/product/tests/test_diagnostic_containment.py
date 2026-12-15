@@ -6,7 +6,6 @@ generator's identity helper. Safety results are literal normative assertions.
 import copy
 import hashlib
 import json
-import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -16,7 +15,7 @@ from tools.product import aps_product, diagnostic_contract as contract
 
 
 ROOT = Path(__file__).resolve().parents[3]
-BASELINE = "7bb68bf3377b18c74d4b0ace6a561371e446bbee"
+REFERENCE = ROOT / "tools/product/tests/reference"
 
 
 def independent_record(stage="ASSESS", kind="STATE_ASSESSMENT", parent=None, disposition="RECORDED"):
@@ -25,7 +24,7 @@ def independent_record(stage="ASSESS", kind="STATE_ASSESSMENT", parent=None, dis
                "summary": "Candidate observed", "notes": ["The nine-bit candidate was assessed using its declared context."], "details": {}}
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     identifier = "APS-DIAG-" + hashlib.sha256(encoded).hexdigest()[:24].upper()
-    return {**payload, "schema_version": "1.0", "diagnostic_id": identifier, "occurrence_metadata": None,
+    return {**payload, "schema_version": "2.0", "diagnostic_id": identifier, "occurrence_metadata": None,
             "parent_diagnostic_id": parent["diagnostic_id"] if parent else None,
             "chain_root_diagnostic_id": parent["chain_root_diagnostic_id"] if parent else identifier,
             "sequence_number": parent["sequence_number"] + 1 if parent else 1}
@@ -98,26 +97,25 @@ class DiagnosticRequirementsTests(unittest.TestCase):
         projection = contract.wrapper(independent_record(), aps_product.PRODUCT_VERSION)
         self.assertEqual([], aps_product.validate_instance(projection, schema, "projection"))
 
-    def test_rc3_preserves_complete_rc2_semantic_expected_records(self):
-        corrected_baseline = "ea2c6494b0d40bd6975bd210efe33a0cf540812f"
+    def test_complete_migrated_semantic_expected_records(self):
+        # Independent digests cover every field, in order, including semantic IDs.
+        # See reference/README.md for derivation from the supplied rc.3 snapshot.
+        digests = json.loads((REFERENCE / "semantic-records.sha256.json").read_text())
         for name in ("diagnostics", "diagnostic-chains", "containment", "safe-halt"):
-            relative = f"conformance/1.0/vectors/{name}.jsonl"
-            original = subprocess.check_output(["git", "show", f"{corrected_baseline}:{relative}"], cwd=ROOT, text=True)
-            actual = (ROOT / relative).read_text()
-            baseline_rows = [json.loads(line) for line in original.splitlines()]
-            actual_rows = [json.loads(line) for line in actual.splitlines()]
-            self.assertEqual(len(baseline_rows), len(actual_rows), name)
-            for expected, observed in zip(baseline_rows, actual_rows):
-                self.assertEqual(expected["vector_id"], observed["vector_id"])
-                self.assertEqual(expected["input"], observed["input"])
-                self.assertEqual(expected["expected_output"], observed["expected_output"])
+            path = ROOT / f"conformance/2.0/vectors/{name}.jsonl"
+            actual = [json.loads(line) for line in path.read_text().splitlines()]
+            expected = digests[name]
+            self.assertEqual(len(expected), len(actual), name)
+            for row, digest in zip(actual, expected):
+                encoded = json.dumps(row, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                self.assertEqual(digest, hashlib.sha256(encoded).hexdigest(), row["vector_id"])
 
     def test_root_and_child_projection_preserve_required_fields(self):
         root = independent_record()
         child = independent_record("RECOVER", "RECOVERY", root)
         child["occurrence_metadata"] = {"host": "é-host", "timestamp": "2026-10-11T00:00:00Z"}
         for record in (root, child):
-            projection = {"schema_version": "1.0", "product_version": "1.0.0-rc.2", "id": record["diagnostic_id"], "data": record}
+            projection = {"schema_version": "2.0", "product_version": "2.0.0-dev.1", "id": record["diagnostic_id"], "data": record}
             self.assertEqual([], aps_product.validate_diagnostic_projection(projection))
             for key in ("schema_version", "details", "occurrence_metadata", "parent_diagnostic_id", "chain_root_diagnostic_id", "sequence_number"):
                 invalid = copy.deepcopy(projection)
@@ -127,11 +125,11 @@ class DiagnosticRequirementsTests(unittest.TestCase):
 
     def test_wrapper_identity_and_version_consistency_required(self):
         record = independent_record()
-        projection = contract.wrapper(record, "1.0.0-rc.2")
+        projection = contract.wrapper(record, "2.0.0-dev.1")
         projection["id"] = "APS-DIAG-" + "0" * 24
         self.assertTrue(aps_product.validate_diagnostic_projection(projection))
-        projection = contract.wrapper(record, "1.0.0-rc.2")
-        projection["schema_version"] = "2.0"
+        projection = contract.wrapper(record, "2.0.0-dev.1")
+        projection["schema_version"] = "1.0"
         self.assertTrue(aps_product.validate_diagnostic_projection(projection))
 
     def test_modern_and_legacy_safety_phases(self):
@@ -241,7 +239,7 @@ class SafetyOutcomeRequirementsTests(unittest.TestCase):
             root = Path(folder)
             aps_product.build_conformance_corpus(root, aps_product.canonical_math_data())
             self.assertEqual([], aps_product.validate_conformance_semantics(root))
-            path = root / "conformance/1.0/vectors/diagnostics.jsonl"
+            path = root / "conformance/2.0/vectors/diagnostics.jsonl"
             rows = [json.loads(line) for line in path.read_text().splitlines()]
             rows[0]["expected_output"]["notes"] = []
             aps_product.write_jsonl(path, rows)
@@ -292,27 +290,39 @@ class ImmutableBaselineRequirementsTests(unittest.TestCase):
                 Path(archive["archive"]).unlink()
 
     def test_locked_math_context_axioms_and_registry_bytes_preserved(self):
-        paths = ["canonical-data/1.0/" + name + ".json" for name in
+        paths = ["canonical-data/2.0/" + name + ".json" for name in
                  ("codewords", "orbits", "realms", "transitions", "fallback-policy-definitions", "mathematical-properties", "rule-registry")]
         paths += ["specs/core/ash-state-space.pseudo.md", "specs/core/codeword-set.pseudo.md",
                   "specs/core/state-admissibility.pseudo.md", "specs/core/system-state-classification.pseudo.md",
                   "specs/registries/fallback-policy-registry.md", "specs/algorithms/axiom-evaluation.pseudo.md",
                   "specs/algorithms/averaging-operator-semantics.pseudo.md", "specs/algorithms/branching-semantics.pseudo.md"]
-        paths += ["release/ash-pattern-system-1.0.0-rc.1.zip", "release/release-manifest.json", "release/SHA256SUMS"]
+        digests = json.loads((REFERENCE / "locked-files.sha256.json").read_text())
+        self.assertEqual(set(paths), set(digests))
         for relative in paths:
-            baseline = subprocess.check_output(["git", "show", f"{BASELINE}:{relative}"], cwd=ROOT)
-            self.assertEqual(baseline, (ROOT / relative).read_bytes(), relative)
+            self.assertEqual(digests[relative], hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(), relative)
+        # This local development snapshot is deliberately separate from old releases.
+        manifest = json.loads((ROOT / "product-manifest.json").read_text())
+        self.assertEqual("IN_DEVELOPMENT", manifest["status"])
+        self.assertIsNone(manifest["release_tag"])
+        self.assertFalse((ROOT / "release/ash-pattern-system-1.0.0-rc.1.zip").exists())
 
     def test_all_8192_transitions_follow_independent_integer_xor(self):
-        codewords = (0, 30, 102, 120, 170, 180, 204, 210, 300, 306, 330, 340, 390, 408, 480, 510)
-        rows = [json.loads(line) for line in (ROOT / "conformance/1.0/vectors/transformations.jsonl").read_text().splitlines()]
+        codewords = (0, 29, 101, 120, 169, 180, 204, 209, 300, 305, 329, 340, 389, 408, 480, 509)
+        rows = [json.loads(line) for line in (ROOT / "conformance/2.0/vectors/transformations.jsonl").read_text().splitlines()]
         self.assertEqual(8192, len(rows))
         observed = set()
         for row in rows:
             source = int(row["source_signature"], 2)
             rank = int(row["codeword_id"].split("-")[-1])
             self.assertEqual(format(source ^ codewords[rank], "09b"), row["target_signature"])
-            self.assertEqual(source & 1, int(row["target_signature"], 2) & 1)
+            target = int(row["target_signature"], 2)
+            self.assertEqual(source & 2, target & 2)
+            self.assertEqual(source.bit_count() % 2, target.bit_count() % 2)
+            self.assertEqual((source >> 1) & 1, row["source_b7"])
+            self.assertEqual(source & 1, row["source_b8"])
+            self.assertEqual((target >> 1) & 1, row["target_b7"])
+            self.assertEqual(target & 1, row["target_b8"])
+            self.assertEqual(row["source_orbit_id"], row["target_orbit_id"])
             observed.add((source, rank))
         self.assertEqual({(source, rank) for source in range(512) for rank in range(16)}, observed)
 

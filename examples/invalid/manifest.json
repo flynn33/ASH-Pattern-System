@@ -1,19 +1,34 @@
 {
   "examples": [
     {
+      "path": "codeword-legacy.json",
+      "reason": "Old mask changes the eighth coordinate",
+      "schema": "schemas/2.0/codeword.schema.json"
+    },
+    {
+      "path": "codeword-set-duplicate.json",
+      "reason": "Duplicate mask replaces a required record",
+      "schema": "schemas/2.0/codeword-set.schema.json"
+    },
+    {
+      "path": "transition-entry-id.json",
+      "reason": "Wrapper ID differs from transition ID",
+      "schema": "schemas/2.0/transition-entry.schema.json"
+    },
+    {
       "path": "ash-state-too-short.json",
       "reason": "state_signature must contain exactly nine binary characters",
-      "schema": "schemas/1.0/ash-state.schema.json"
+      "schema": "schemas/2.0/ash-state.schema.json"
     },
     {
       "path": "diagnostic-empty-notes.json",
       "reason": "Diagnostic notes must explain the condition",
-      "schema": "schemas/1.0/diagnostic-envelope.schema.json"
+      "schema": "schemas/2.0/diagnostic-envelope.schema.json"
     },
     {
       "path": "diagnostic-missing-details.json",
       "reason": "Diagnostic details are required even when empty",
-      "schema": "schemas/1.0/diagnostic-envelope.schema.json"
+      "schema": "schemas/2.0/diagnostic-envelope.schema.json"
     }
   ]
 }

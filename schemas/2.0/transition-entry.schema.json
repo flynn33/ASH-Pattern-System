@@ -1,0 +1,390 @@
+{
+  "$id": "urn:aps:local:2.0.0-dev.1:schema:transition-entry",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Versioned APS transition-entry record.",
+  "enum": [
+    {
+      "data": {
+        "codeword_id": "APS-CW-00",
+        "codeword_signature": "000000000",
+        "is_identity": true,
+        "operation": "XOR",
+        "ordering_rank": 0,
+        "transition_id": "APS-TRANSITION-CW-00"
+      },
+      "id": "APS-TRANSITION-CW-00",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-01",
+        "codeword_signature": "000011101",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 1,
+        "transition_id": "APS-TRANSITION-CW-01"
+      },
+      "id": "APS-TRANSITION-CW-01",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-02",
+        "codeword_signature": "001100101",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 2,
+        "transition_id": "APS-TRANSITION-CW-02"
+      },
+      "id": "APS-TRANSITION-CW-02",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-03",
+        "codeword_signature": "001111000",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 3,
+        "transition_id": "APS-TRANSITION-CW-03"
+      },
+      "id": "APS-TRANSITION-CW-03",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-04",
+        "codeword_signature": "010101001",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 4,
+        "transition_id": "APS-TRANSITION-CW-04"
+      },
+      "id": "APS-TRANSITION-CW-04",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-05",
+        "codeword_signature": "010110100",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 5,
+        "transition_id": "APS-TRANSITION-CW-05"
+      },
+      "id": "APS-TRANSITION-CW-05",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-06",
+        "codeword_signature": "011001100",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 6,
+        "transition_id": "APS-TRANSITION-CW-06"
+      },
+      "id": "APS-TRANSITION-CW-06",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-07",
+        "codeword_signature": "011010001",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 7,
+        "transition_id": "APS-TRANSITION-CW-07"
+      },
+      "id": "APS-TRANSITION-CW-07",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-08",
+        "codeword_signature": "100101100",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 8,
+        "transition_id": "APS-TRANSITION-CW-08"
+      },
+      "id": "APS-TRANSITION-CW-08",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-09",
+        "codeword_signature": "100110001",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 9,
+        "transition_id": "APS-TRANSITION-CW-09"
+      },
+      "id": "APS-TRANSITION-CW-09",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-10",
+        "codeword_signature": "101001001",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 10,
+        "transition_id": "APS-TRANSITION-CW-10"
+      },
+      "id": "APS-TRANSITION-CW-10",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-11",
+        "codeword_signature": "101010100",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 11,
+        "transition_id": "APS-TRANSITION-CW-11"
+      },
+      "id": "APS-TRANSITION-CW-11",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-12",
+        "codeword_signature": "110000101",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 12,
+        "transition_id": "APS-TRANSITION-CW-12"
+      },
+      "id": "APS-TRANSITION-CW-12",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-13",
+        "codeword_signature": "110011000",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 13,
+        "transition_id": "APS-TRANSITION-CW-13"
+      },
+      "id": "APS-TRANSITION-CW-13",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-14",
+        "codeword_signature": "111100000",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 14,
+        "transition_id": "APS-TRANSITION-CW-14"
+      },
+      "id": "APS-TRANSITION-CW-14",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    },
+    {
+      "data": {
+        "codeword_id": "APS-CW-15",
+        "codeword_signature": "111111101",
+        "is_identity": false,
+        "operation": "XOR",
+        "ordering_rank": 15,
+        "transition_id": "APS-TRANSITION-CW-15"
+      },
+      "id": "APS-TRANSITION-CW-15",
+      "product_version": "2.0.0-dev.1",
+      "schema_version": "2.0"
+    }
+  ],
+  "product_version": "2.0.0-dev.1",
+  "properties": {
+    "data": {
+      "enum": [
+        {
+          "codeword_id": "APS-CW-00",
+          "codeword_signature": "000000000",
+          "is_identity": true,
+          "operation": "XOR",
+          "ordering_rank": 0,
+          "transition_id": "APS-TRANSITION-CW-00"
+        },
+        {
+          "codeword_id": "APS-CW-01",
+          "codeword_signature": "000011101",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 1,
+          "transition_id": "APS-TRANSITION-CW-01"
+        },
+        {
+          "codeword_id": "APS-CW-02",
+          "codeword_signature": "001100101",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 2,
+          "transition_id": "APS-TRANSITION-CW-02"
+        },
+        {
+          "codeword_id": "APS-CW-03",
+          "codeword_signature": "001111000",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 3,
+          "transition_id": "APS-TRANSITION-CW-03"
+        },
+        {
+          "codeword_id": "APS-CW-04",
+          "codeword_signature": "010101001",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 4,
+          "transition_id": "APS-TRANSITION-CW-04"
+        },
+        {
+          "codeword_id": "APS-CW-05",
+          "codeword_signature": "010110100",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 5,
+          "transition_id": "APS-TRANSITION-CW-05"
+        },
+        {
+          "codeword_id": "APS-CW-06",
+          "codeword_signature": "011001100",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 6,
+          "transition_id": "APS-TRANSITION-CW-06"
+        },
+        {
+          "codeword_id": "APS-CW-07",
+          "codeword_signature": "011010001",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 7,
+          "transition_id": "APS-TRANSITION-CW-07"
+        },
+        {
+          "codeword_id": "APS-CW-08",
+          "codeword_signature": "100101100",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 8,
+          "transition_id": "APS-TRANSITION-CW-08"
+        },
+        {
+          "codeword_id": "APS-CW-09",
+          "codeword_signature": "100110001",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 9,
+          "transition_id": "APS-TRANSITION-CW-09"
+        },
+        {
+          "codeword_id": "APS-CW-10",
+          "codeword_signature": "101001001",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 10,
+          "transition_id": "APS-TRANSITION-CW-10"
+        },
+        {
+          "codeword_id": "APS-CW-11",
+          "codeword_signature": "101010100",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 11,
+          "transition_id": "APS-TRANSITION-CW-11"
+        },
+        {
+          "codeword_id": "APS-CW-12",
+          "codeword_signature": "110000101",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 12,
+          "transition_id": "APS-TRANSITION-CW-12"
+        },
+        {
+          "codeword_id": "APS-CW-13",
+          "codeword_signature": "110011000",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 13,
+          "transition_id": "APS-TRANSITION-CW-13"
+        },
+        {
+          "codeword_id": "APS-CW-14",
+          "codeword_signature": "111100000",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 14,
+          "transition_id": "APS-TRANSITION-CW-14"
+        },
+        {
+          "codeword_id": "APS-CW-15",
+          "codeword_signature": "111111101",
+          "is_identity": false,
+          "operation": "XOR",
+          "ordering_rank": 15,
+          "transition_id": "APS-TRANSITION-CW-15"
+        }
+      ],
+      "type": "object"
+    },
+    "id": {
+      "enum": [
+        "APS-TRANSITION-CW-00",
+        "APS-TRANSITION-CW-01",
+        "APS-TRANSITION-CW-02",
+        "APS-TRANSITION-CW-03",
+        "APS-TRANSITION-CW-04",
+        "APS-TRANSITION-CW-05",
+        "APS-TRANSITION-CW-06",
+        "APS-TRANSITION-CW-07",
+        "APS-TRANSITION-CW-08",
+        "APS-TRANSITION-CW-09",
+        "APS-TRANSITION-CW-10",
+        "APS-TRANSITION-CW-11",
+        "APS-TRANSITION-CW-12",
+        "APS-TRANSITION-CW-13",
+        "APS-TRANSITION-CW-14",
+        "APS-TRANSITION-CW-15"
+      ],
+      "minLength": 1,
+      "type": "string"
+    },
+    "product_version": {
+      "const": "2.0.0-dev.1",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "product_version",
+    "id",
+    "data"
+  ],
+  "title": "APS Transition Entry",
+  "type": "object"
+}

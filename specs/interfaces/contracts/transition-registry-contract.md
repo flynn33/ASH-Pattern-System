@@ -52,7 +52,7 @@ The `TransitionRegistry` module is the single authority for:
 
 - Must not decompose the state into sub-components for transformation
 - Must not silently drop a failed transition
-- Must not assume a specific exhaustive codeword set if research-baseline closure is pending
+- Reject masks outside the exact 16-member code and mismatched transition IDs using the 2.0 registry schemas
 
 ## Relation to other contracts and specifications
 

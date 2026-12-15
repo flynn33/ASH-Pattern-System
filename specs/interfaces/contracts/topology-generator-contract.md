@@ -2,29 +2,29 @@
 
 ## Purpose
 
-The `TopologyGenerator` module generates deterministic ternary topology from the ASH state model. It produces stable, ordered topology structures that preserve lineage relationships.
+The `TopologyGenerator` module generates deterministic ordered ternary topology from a depth request. It produces stable, ordered topology structures that preserve lineage relationships.
 
 ## Canonical responsibility
 
 The `TopologyGenerator` module is the single authority for:
 
-- generating deterministic ternary topology from normalized state
+- generating the complete structural tree through the requested depth
 - preserving stable ordering across topology elements
 - preserving lineage relationships within generated topology
 
 ## Required inputs
 
-- Normalized `AshState` or state-derived context for topology generation
+- A `TopologyRequest` with a non-negative integer depth and an optional resource limit
 
 ## Required outputs
 
-- A deterministic ternary topology structure
+- All nodes in canonical order, the explicit leaf list, depth and counts, as defined in [branching semantics](../../algorithms/branching-semantics.pseudo.md)
 - Topology diagnostics when generation fails or encounters invalid conditions
 
 ## Required behaviors
 
 ### Deterministic generation
-- The same input state must always produce the same topology structure
+- The same accepted depth request must always produce the same topology structure
 - Topology generation must be reproducible across platforms, implementations, and execution contexts
 
 ### Stable ordering
@@ -36,7 +36,7 @@ The `TopologyGenerator` module is the single authority for:
 - Lineage must not vary across invocations with the same input
 
 ### Diagnostics for invalid operations
-- If topology generation encounters an invalid condition (e.g., state not suitable for topology expansion), produce a diagnostic
+- If topology generation encounters an invalid condition (e.g., invalid depth or projected count above the resource limit), produce a diagnostic
 - Diagnostics must conform to `diagnostic-schema.md`
 
 ## Required diagnostics
@@ -60,6 +60,6 @@ The `TopologyGenerator` module is the single authority for:
 
 ## Relation to other contracts and specifications
 
-- `state-model-contract.md` — provides normalized states consumed by TopologyGenerator
-- `topology-expansion.pseudo.md` — topology generation semantics
+- `branching-semantics.pseudo.md` — structural topology, independent of state assignment
+- `topology-expansion.pseudo.md` — projection for generation planning
 - `diagnostics-module-contract.md` — schema and taxonomy conformance requirements

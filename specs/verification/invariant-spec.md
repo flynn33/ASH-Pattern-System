@@ -99,7 +99,7 @@ This specification defines the **canonical invariant set** that every downstream
 ### INV-TOPO-001
 **Statement**: Topology generation is deterministic with stable ordering and lineage.
 **Test criterion**: Same input produces identical topology structure across invocations.
-**Source**: `topology-expansion.pseudo.md`, `topology-generator-contract.md`
+**Source**: `branching-semantics.pseudo.md`, `topology-generator-contract.md`
 
 ---
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0-dev.1 · 2026-12-15
+
+This development version aligns the fourth generator and all derived tables with ASH-Model 1.1.0. See [Migration](MIGRATION-GUIDE.md) before interpreting any saved identifier. This is an unreleased, incompatible change.
+
+- Validate the exact 16 masks, registry identifiers and 8,192 XOR targets against ASH-Model 1.1.0.
+- Require the complete subgroup for averaging. Use ordered structural topology and explicit transition profiles for state assignment.
+- Preserve restricted runtime modes before testing the stable allowlist. The new cases cover failed, contained, terminal and unknown modes.
+
 ## 1.0.0-rc.3
 
 ### Corrected

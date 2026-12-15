@@ -2,7 +2,7 @@
 
 Downstream implementations are conformant only when module contracts and verification thresholds are both satisfied.
 
-The current canonical candidate is **1.0.0-rc.3**. Apply the repository's [explicit normative reconciliation](https://github.com/flynn33/ASH-Pattern-System/blob/main/PUBLIC-SPECIFICATION-API.md#100-rc3-normative-reconciliation) for older conflicting clauses. Structural normalization preserves every well-formed realm; operational health needs validated context; topology is structural; fallback ordering follows the declared policy definitions. Unaffected module and invariant requirements remain mandatory.
+The development version is **2.0.0-dev.1**. Apply the repository's [explicit normative reconciliation](../PUBLIC-SPECIFICATION-API.md#100-rc3-normative-reconciliation) for older conflicting clauses. Structural normalization preserves every well-formed realm; operational health needs validated context; topology is structural; fallback ordering follows the declared policy definitions. Unaffected module and invariant requirements remain mandatory.
 
 ## Required Semantic Modules
 
@@ -21,7 +21,7 @@ The current canonical candidate is **1.0.0-rc.3**. Apply the repository's [expli
 Module notes:
 
 - `RealmEncoder` produces realm identities. A realm is the stable semantic encoding of an ASH state; there is exactly one realm per F2^9 vertex (512 realms). See `specs/core/realm-identity.pseudo.md`.
-- `TopologyGenerator` generates deterministic ternary topology from the ASH state model.
+- `TopologyGenerator` expands a depth request into an ordered ternary tree. A separate optional profile assigns state transitions.
 
 ## Materialization Boundary (Locked)
 

@@ -1,4 +1,4 @@
-# State Admissibility — canonical specification (1.0 release candidate)
+# State Admissibility — canonical specification (2.0 development)
 
 ## Purpose
 

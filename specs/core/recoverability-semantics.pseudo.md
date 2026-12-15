@@ -1,4 +1,4 @@
-# Recoverability Semantics — canonical specification (1.0 release candidate)
+# Recoverability Semantics — canonical specification (2.0 development)
 
 ## Purpose
 

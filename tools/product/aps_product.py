@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Product generation and verification support for APS 1.0.
+"""Product generation and verification support for APS 2.0.
 
 The module intentionally uses only Python standard-library APIs so the
 canonical data, conformance fixtures, and release archive can be regenerated
@@ -25,29 +25,29 @@ from tools.product import diagnostic_contract
 PRODUCT_NAME = "ASH Pattern System"
 PRODUCT_IDENTIFIER = "aps"
 PRODUCT_LICENSE = "Apache-2.0"
-PRODUCT_VERSION = "1.0.0-rc.3"
-SCHEMA_VERSION = "1.0"
-CANONICAL_DATA_VERSION = "1.0"
-CONFORMANCE_VERSION = "1.0"
+PRODUCT_VERSION = "2.0.0-dev.1"
+SCHEMA_VERSION = "2.0"
+CANONICAL_DATA_VERSION = "2.0"
+CONFORMANCE_VERSION = "2.0"
 HEX_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 CODEWORD_SIGNATURES: tuple[str, ...] = (
     "000000000",
-    "000011110",
-    "001100110",
+    "000011101",
+    "001100101",
     "001111000",
-    "010101010",
+    "010101001",
     "010110100",
     "011001100",
-    "011010010",
+    "011010001",
     "100101100",
-    "100110010",
-    "101001010",
+    "100110001",
+    "101001001",
     "101010100",
-    "110000110",
+    "110000101",
     "110011000",
     "111100000",
-    "111111110",
+    "111111101",
 )
 
 FALLBACK_POLICY_DEFINITIONS = [
@@ -239,20 +239,25 @@ def write_jsonl(path: Path, values: list[dict[str, Any]]) -> None:
             handle.write("\n")
 
 
-def canonical_math_data() -> dict[str, Any]:
+def _canonical_registry() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Construct the same checked records for storage and the transport schemas."""
     codewords = canonical_codewords()
     codeword_set = set(codewords)
     if len(codewords) != 16 or len(codeword_set) != 16:
         raise ValueError("APS codeword set must contain exactly 16 unique members")
+    # Exact ASH-Model wire order matters even for isomorphic [9,4,4] codes.
+    span = {0}
+    for generator in (0b111100000, 0b110011000, 0b101010100, 0b100110001):
+        span |= {mask ^ generator for mask in span}
+    if codeword_set != {format(mask, "09b") for mask in span}:
+        raise ValueError("codeword set differs from the ASH-Model 1.1.0 generator span")
     for left, right in product(codewords, repeat=2):
         if xor_signature(left, right) not in codeword_set:
             raise ValueError(f"codeword closure failed for {left} XOR {right}")
 
     codeword_records = []
-    codeword_id_by_signature: dict[str, str] = {}
     for index, value in enumerate(codewords):
         codeword_id = f"APS-CW-{index:02d}"
-        codeword_id_by_signature[value] = codeword_id
         codeword_records.append(
             {
                 "bits": list(bits(value)),
@@ -264,6 +269,24 @@ def canonical_math_data() -> dict[str, Any]:
             }
         )
 
+    transition_records = [
+        {
+            "codeword_id": record["codeword_id"],
+            "codeword_signature": record["signature"],
+            "is_identity": record["is_identity"],
+            "operation": "XOR",
+            "ordering_rank": record["ordering_rank"],
+            "transition_id": f"APS-TRANSITION-CW-{record['ordering_rank']:02d}",
+        }
+        for record in codeword_records
+    ]
+
+    return codeword_records, transition_records
+
+
+def canonical_math_data() -> dict[str, Any]:
+    codeword_records, transition_records = _canonical_registry()
+    codewords = [record["signature"] for record in codeword_records]
     all_states = tuple(f"{index:09b}" for index in range(512))
     unseen = set(all_states)
     orbit_members_by_representative: dict[str, tuple[str, ...]] = {}
@@ -288,7 +311,7 @@ def canonical_math_data() -> dict[str, Any]:
             orbit_id_by_state[member] = orbit_id
         orbit_records.append(
             {
-                "b8": int(representative[-1]),
+                "b7": int(representative[7]),
                 "member_count": len(members),
                 "members": [
                     {"realm_id": realm_id(member), "state_signature": member}
@@ -303,6 +326,7 @@ def canonical_math_data() -> dict[str, Any]:
 
     realm_records = [
         {
+            "b7": int(state[7]),
             "b8": int(state[-1]),
             "bits": list(bits(state)),
             "orbit_id": orbit_id_by_state[state],
@@ -311,18 +335,6 @@ def canonical_math_data() -> dict[str, Any]:
             "state_signature": state,
         }
         for state in all_states
-    ]
-
-    transition_records = [
-        {
-            "codeword_id": record["codeword_id"],
-            "codeword_signature": record["signature"],
-            "is_identity": record["is_identity"],
-            "operation": "XOR",
-            "ordering_rank": record["ordering_rank"],
-            "transition_id": f"APS-TRANSITION-CW-{record['ordering_rank']:02d}",
-        }
-        for record in codeword_records
     ]
 
     transformation_records = []
@@ -338,10 +350,13 @@ def canonical_math_data() -> dict[str, Any]:
                     "codeword_id": codeword["codeword_id"],
                     "product_version": PRODUCT_VERSION,
                     "rule_ids": ["ASH-TRANSITION-001", "ASH-ORBIT-001"],
+                    "source_paths": ["specs/algorithms/codeword-transformation-semantics.pseudo.md"],
+                    "source_b7": int(source[7]),
                     "source_b8": int(source[-1]),
                     "source_orbit_id": orbit_id_by_state[source],
                     "source_realm_id": realm_id(source),
                     "source_signature": source,
+                    "target_b7": int(target[7]),
                     "target_b8": int(target[-1]),
                     "target_orbit_id": orbit_id_by_state[target],
                     "target_realm_id": realm_id(target),
@@ -359,6 +374,8 @@ def canonical_math_data() -> dict[str, Any]:
         for right in codewords[index + 1 :]
     ]
     properties = {
+        "all_codewords_preserve_b7": all(value[7] == "0" for value in codewords),
+        "codewords_flipping_b8": sum(value[8] == "1" for value in codewords),
         "all_codewords_preserve_b8": all(value[-1] == "0" for value in codewords),
         "code_dimension": gf2_rank([bits(value) for value in codewords]),
         "codeword_count": len(codewords),
@@ -389,7 +406,7 @@ def canonical_math_data() -> dict[str, Any]:
 
 
 def topology_result(depth: int) -> dict[str, Any]:
-    if not isinstance(depth, int) or depth < 0:
+    if not isinstance(depth, int) or isinstance(depth, bool) or depth < 0:
         raise ValueError("topology depth must be a non-negative integer")
     tokens = ("C", "P", "N")
     nodes = []
@@ -462,10 +479,28 @@ def normative_artifact_index(paths: list[str]) -> dict[str, Any]:
     return {"version": CANONICAL_DATA_VERSION, "artifacts": records}
 
 
+REGISTRY_SCHEMAS = ("codeword", "codeword-set", "transition-entry")
+
+
+def _registry_wrappers(name: str) -> list[dict[str, Any]]:
+    words, transitions = _canonical_registry()
+    if name == "codeword":
+        pairs = [(record["codeword_id"], record) for record in words]
+    elif name == "transition-entry":
+        pairs = [(record["transition_id"], record) for record in transitions]
+    elif name == "codeword-set":
+        pairs = [(f"APS-CODEWORD-SET-{CANONICAL_DATA_VERSION}",
+                  {"version": CANONICAL_DATA_VERSION, "codewords": words})]
+    else:
+        raise ValueError(f"unknown registry schema: {name}")
+    return [{"schema_version": SCHEMA_VERSION, "product_version": PRODUCT_VERSION,
+             "id": identifier, "data": record} for identifier, record in pairs]
+
+
 def schema_for(name: str) -> dict[str, Any]:
     object_schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": f"https://github.com/flynn33/ASH-Pattern-System/schemas/1.0/{name}.schema.json",
+        "$id": f"urn:aps:local:{PRODUCT_VERSION}:schema:{name}",
         "title": f"APS {name.replace('-', ' ').title()}",
         "description": f"Versioned APS {name} record.",
         "product_version": PRODUCT_VERSION,
@@ -479,7 +514,15 @@ def schema_for(name: str) -> dict[str, Any]:
         },
         "required": ["schema_version", "product_version", "id", "data"],
     }
-    if name == "diagnostic-envelope":
+    if name in REGISTRY_SCHEMAS:
+        # A finite enum binds each ID to its complete record, including its mask.
+        # Independent ID and payload checks alone would allow valid values to mix.
+        objects = _registry_wrappers(name)
+        object_schema["enum"] = objects
+        object_schema["properties"]["product_version"]["const"] = PRODUCT_VERSION
+        object_schema["properties"]["id"]["enum"] = [item["id"] for item in objects]
+        object_schema["properties"]["data"]["enum"] = [item["data"] for item in objects]
+    elif name == "diagnostic-envelope":
         object_schema["properties"]["data"] = diagnostic_contract.record_schema()
     elif name in ("containment-record", "safe-halt-record"):
         diagnostic = diagnostic_contract.record_schema()
@@ -530,13 +573,16 @@ def schema_for(name: str) -> dict[str, Any]:
             "license": {"type": "string"},
             "product_identifier": {"type": "string"},
             "product_name": {"type": "string"},
-            "release_tag": {"type": "string"},
+            "release_tag": {"type": ["string", "null"]},
             "schema_version": {"type": "string"},
-            "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+            "source_commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
             "status": {"type": "string", "enum": ["IN_DEVELOPMENT", "RELEASE_CANDIDATE", "SHIPPABLE", "RELEASED", "MAINTENANCE"]},
             "version": {"type": "string"},
         }
         object_schema["required"] = sorted(object_schema["properties"])
+        object_schema["if"] = {"properties": {"status": {"const": "IN_DEVELOPMENT"}}}
+        object_schema["else"] = {"properties": {"source_commit": {"type": "string"},
+                                                  "release_tag": {"type": "string"}}}
     return object_schema
 
 
@@ -585,13 +631,13 @@ def build_canonical_data(root: Path) -> dict[str, Any]:
 def diagnostic_chain_vectors() -> list[dict[str, Any]]:
     vectors = []
     observations = {
-        0: ("Candidate parsing succeeded", "The candidate has exactly nine binary coordinates and was preserved without coercion.", {"candidate": "000011110", "input_status": "WELL_FORMED"}),
-        1: ("Candidate has a declared correction path", "The validated context permits target 000000000; candidate 000011110 reaches it by canonical codeword APS-CW-01.", {"candidate": "000011110", "target": "000000000", "state_class": "CORRECTABLE", "codeword_id": "APS-CW-01"}),
-        2: ("Correction failed post-recovery validation", "The correction attempt did not produce the declared stable target; the observed candidate remains correctable and requires escalation.", {"candidate": "000011110", "target": "000000000", "post_assessment": "CORRECTABLE", "correction_succeeded": False}),
+        0: ("Candidate parsing succeeded", "The candidate has exactly nine binary coordinates and was preserved without coercion.", {"candidate": "000011101", "input_status": "WELL_FORMED"}),
+        1: ("Candidate has a declared correction path", "The validated context permits target 000000000; candidate 000011101 reaches it by canonical codeword APS-CW-01.", {"candidate": "000011101", "target": "000000000", "state_class": "CORRECTABLE", "codeword_id": "APS-CW-01"}),
+        2: ("Correction failed post-recovery validation", "The correction attempt did not produce the declared stable target; the observed candidate remains correctable and requires escalation.", {"candidate": "000011101", "target": "000000000", "post_assessment": "CORRECTABLE", "correction_succeeded": False}),
         3: ("Containment entered after recovery validation failure", "Recovery validation failed; only diagnostic inspection is permitted while containment awaits an explicit resolution.", {"trigger": "RECOVERY_VALIDATION_FAILURE", "restricted_operations": ["INSPECT_DIAGNOSTICS"], "awaiting_resolution": True}),
         4: ("Confirmed containment breach caused terminal halt", "Error propagation was observed despite containment restrictions; the breach requires safe halt and the complete diagnostic chain is now frozen.", {"trigger": "CONTAINMENT_BREACH", "boundary_breached": True, "propagation_observed": True, "is_terminal": True, "frozen": True}),
         "PLAN": ("Declared correction plan recorded", "The plan references the declared correction transition APS-TRANSITION-CW-01; recording the plan does not mutate the candidate.", {"transition_id": "APS-TRANSITION-CW-01", "candidate_mutated": False}),
-        "VALIDATE": ("Post-recovery validation requires containment", "The observed candidate remains outside the configured stable set after the correction attempt; containment is required.", {"candidate": "000011110", "allowed_stable_states": ["000000000"], "post_assessment": "CORRECTABLE"}),
+        "VALIDATE": ("Post-recovery validation requires containment", "The observed candidate remains outside the configured stable set after the correction attempt; containment is required.", {"candidate": "000011101", "allowed_stable_states": ["000000000"], "post_assessment": "CORRECTABLE"}),
     }
     sequences = [
         ("MODERN-SAFETY", [("INPUT_VALIDATION", "PARSE"), ("STATE_ASSESSMENT", "ASSESS"),
@@ -644,6 +690,37 @@ def diagnostic_chain_vectors() -> list[dict[str, Any]]:
 def validate_conformance_semantics(root: Path) -> list[str]:
     errors = []
     base = root / "conformance" / CONFORMANCE_VERSION / "vectors"
+    # Validate the actual codebook and topology even when a changed corpus has
+    # been rehashed. Depth comes from the bounded fixture index, never the input.
+    for name, count in (("codewords.jsonl", 16), ("topology.jsonl", 7)):
+        path = base / name
+        if not path.is_file():
+            errors.append(f"{path}: missing registry or topology vectors")
+            continue
+        rows = path.read_text(encoding="utf-8").splitlines()
+        if len(rows) != count:
+            errors.append(f"{path}: expected {count} records")
+            continue
+        words = _registry_wrappers("codeword")
+        for rank, line in enumerate(rows):
+            try:
+                item = json.loads(line)
+                if name == "topology.jsonl":
+                    expected = topology_result(rank)
+                    source = "specs/algorithms/branching-semantics.pseudo.md"
+                    vector_id = f"APS-VEC-TOPOLOGY-{rank}"
+                    if canonical_json(item["input"]) != canonical_json({"depth": rank}):
+                        errors.append(f"{path}: invalid depth for {vector_id}")
+                else:
+                    expected = words[rank]["data"]
+                    source = "specs/core/codeword-set.pseudo.md"
+                    vector_id = f"APS-VEC-CODEWORD-{rank:02d}"
+                if (item["vector_id"] != vector_id or item["product_version"] != PRODUCT_VERSION
+                        or item["source_paths"] != [source]
+                        or canonical_json(item["expected_output"]) != canonical_json(expected)):
+                    errors.append(f"{path}: incorrect record or source for {vector_id}")
+            except (KeyError, TypeError, ValueError) as exc:
+                errors.append(f"{path}: invalid vector at rank {rank}: {exc}")
     for name in ("diagnostics.jsonl", "diagnostic-chains.jsonl", "containment.jsonl", "safe-halt.jsonl"):
         path = base / name
         if not path.is_file():
@@ -826,7 +903,7 @@ def build_conformance_corpus(root: Path, data: dict[str, Any]) -> None:
                 "product_version": PRODUCT_VERSION,
                 "requirements": ["Deterministic ordered ternary topology"],
                 "rule_ids": ["ASH-TOPOLOGY-001"],
-                "source_paths": ["specs/algorithms/topology-expansion.pseudo.md"],
+                "source_paths": ["specs/algorithms/branching-semantics.pseudo.md"],
                 "vector_id": f"APS-VEC-TOPOLOGY-{depth}",
             }
             for depth in range(0, 7)
@@ -836,14 +913,18 @@ def build_conformance_corpus(root: Path, data: dict[str, Any]) -> None:
         "state-assessments.jsonl": [
             ("MALFORMED_INPUT", {"candidate": "0101"}, {"input_status": "MALFORMED", "assessment_blocked": True}, ["ASH-INPUT-001"]),
             ("STABLE", {"candidate": "000000000", "allowed_stable_states": ["000000000"]}, {"state_class": "STABLE"}, ["ASH-CLASSIFICATION-001"]),
-            ("CORRECTABLE", {"candidate": "000011110", "allowed_stable_states": ["000000000"]}, {"state_class": "CORRECTABLE", "codeword_id": "APS-CW-01"}, ["ASH-CLASSIFICATION-001", "ASH-RECOVERY-001"]),
-            ("UNSTABLE", {"candidate": "000011110", "allowed_stable_states": ["000000000", "001100110"]}, {"state_class": "UNSTABLE"}, ["ASH-CLASSIFICATION-001"]),
+            ("CORRECTABLE", {"candidate": "000011101", "allowed_stable_states": ["000000000"]}, {"state_class": "CORRECTABLE", "codeword_id": "APS-CW-01"}, ["ASH-CLASSIFICATION-001", "ASH-RECOVERY-001"]),
+            ("UNSTABLE", {"candidate": "000011101", "allowed_stable_states": ["000000000", "001100101"]}, {"state_class": "UNSTABLE"}, ["ASH-CLASSIFICATION-001"]),
             ("DEGRADED", {"candidate": "000000001", "allowed_stable_states": ["000000000"]}, {"state_class": "DEGRADED"}, ["ASH-CLASSIFICATION-001", "ASH-FALLBACK-001"]),
             ("MISSING_CONTEXT", {"candidate": "000000000", "context": None}, {"assessment_blocked": True}, ["ASH-CLASSIFICATION-001"]),
+            ("CONTAINED", {"candidate": "000000000", "allowed_stable_states": ["000000000"], "runtime": "CONTAINED"}, {"state_class": "CONTAINED", "category": "CONTAINMENT_ACTIVE"}, ["ASH-CLASSIFICATION-001", "ASH-RECOVERY-001"]),
+            ("FAILED", {"candidate": "000000000", "allowed_stable_states": ["000000000"], "runtime": "FAILED"}, {"state_class": "FAILED", "category": "EXTERNAL_ESCALATION_REQUIRED"}, ["ASH-CLASSIFICATION-001", "ASH-RECOVERY-001"]),
+            ("SAFE_HALT", {"candidate": "000000000", "allowed_stable_states": ["000000000"], "runtime": "SAFE_HALT"}, {"state_class": "SAFE_HALT", "category": "TERMINAL_NO_RECOVERY"}, ["ASH-CLASSIFICATION-001", "ASH-RECOVERY-001"]),
+            ("UNKNOWN_MODE", {"candidate": "000000000", "allowed_stable_states": ["000000000"], "runtime": "UNKNOWN"}, {"assessment_blocked": True, "state_class": None, "category": None}, ["ASH-CLASSIFICATION-001"]),
         ],
         "recovery.jsonl": [
-            ("APPLY_CORRECTION", {"current": "000011110", "target": "000000000"}, {"category": "APPLY_CORRECTION", "delta": "000011110"}, ["ASH-RECOVERY-001"]),
-            ("TARGET_MISMATCH", {"current": "000011110", "target": "111111111"}, {"category": "FALLBACK_REQUIRED"}, ["ASH-RECOVERY-001", "ASH-FALLBACK-001"]),
+            ("APPLY_CORRECTION", {"current": "000011101", "target": "000000000"}, {"category": "APPLY_CORRECTION", "delta": "000011101"}, ["ASH-RECOVERY-001"]),
+            ("TARGET_MISMATCH", {"current": "000011101", "target": "111111111"}, {"category": "FALLBACK_REQUIRED"}, ["ASH-RECOVERY-001", "ASH-FALLBACK-001"]),
             ("EXTERNAL_ESCALATION", {"state_class": "FAILED"}, {"category": "EXTERNAL_ESCALATION_REQUIRED"}, ["ASH-RECOVERY-001"]),
         ],
         "fallback.jsonl": [
@@ -875,6 +956,18 @@ def build_conformance_corpus(root: Path, data: dict[str, Any]) -> None:
             ("AMBIGUOUS-PLAN", {"plan_complete": False}, {"expected_failure": "EMISSION_REFUSED"}, ["ASH-EMISSION-001"]),
         ],
     }
+    scenario_sources = {
+        "state-assessments.jsonl": ["specs/core/system-state-classification.pseudo.md"],
+        "recovery.jsonl": ["specs/core/recoverability-semantics.pseudo.md",
+                           "specs/algorithms/recovery-fallback-semantics.pseudo.md"],
+        "fallback.jsonl": ["specs/algorithms/recovery-fallback-semantics.pseudo.md",
+                           "canonical-data/2.0/fallback-policy-definitions.json"],
+        "containment.jsonl": ["specs/algorithms/containment-safe-failure-semantics.pseudo.md"],
+        "safe-halt.jsonl": ["specs/algorithms/containment-safe-failure-semantics.pseudo.md"],
+        "axioms.jsonl": ["specs/algorithms/axiom-evaluation.pseudo.md", "PUBLIC-SPECIFICATION-API.md"],
+        "generation-plans.jsonl": ["specs/algorithms/generation-planning.pseudo.md", "PUBLIC-SPECIFICATION-API.md"],
+        "materialization-boundary.jsonl": ["specs/interfaces/contracts/artifact-emitter-contract.md"],
+    }
     for filename, rows in scenario_vectors.items():
         write_jsonl(
             vectors / filename,
@@ -886,7 +979,7 @@ def build_conformance_corpus(root: Path, data: dict[str, Any]) -> None:
                     "product_version": PRODUCT_VERSION,
                     "requirements": [filename.removesuffix(".jsonl").replace("-", " ")],
                     "rule_ids": rule_ids,
-                    "source_paths": ["specs/algorithms/containment-safe-failure-semantics.pseudo.md"] if filename in ("containment.jsonl", "safe-halt.jsonl") else ["specs/"],
+                    "source_paths": scenario_sources[filename],
                     "vector_id": f"APS-VEC-{filename.removesuffix('.jsonl').upper()}-{case_id}",
                 }
                 for case_id, input_value, expected, rule_ids in rows
@@ -901,7 +994,7 @@ def build_conformance_corpus(root: Path, data: dict[str, Any]) -> None:
         "AXIOM": ("The axiom result is indeterminate because the required measurement is absent.", {"result": "INDETERMINATE", "measurement_supplied": False}),
         "GENERATION_PLAN": ("Plan construction was blocked because the profile reference is unknown.", {"profile_id": "unknown"}),
         "EMISSION": ("Emission was refused because the plan is incomplete.", {"plan_complete": False}),
-        "RECOVERY": ("The declared correction was applied and the target was reassessed as stable.", {"delta": "000011110", "target": "000000000", "post_assessment": "STABLE"}),
+        "RECOVERY": ("The declared correction was applied and the target was reassessed as stable.", {"delta": "000011101", "target": "000000000", "post_assessment": "STABLE"}),
         "FALLBACK": ("The declared known-good candidate was reassessed as stable before replacement.", {"policy_id": "FALLBACK-STATE-001", "post_assessment": "STABLE"}),
         "CONTAINMENT": ("Containment restricted operations to diagnostic inspection while awaiting resolution.", {"trigger": "FALLBACK_FAILURE", "restricted_operations": ["INSPECT_DIAGNOSTICS"], "awaiting_resolution": True}),
         "SAFE_HALT": ("A confirmed containment breach caused terminal halt; diagnostics are frozen and transitions are forbidden.", {"trigger": "CONTAINMENT_BREACH", "is_terminal": True, "frozen": True}),
@@ -960,12 +1053,12 @@ def build_conformance_corpus(root: Path, data: dict[str, Any]) -> None:
                 {
                     "expected_failure": "STATE_SIGNATURE_PATTERN",
                     "path": "invalid-state-signature.json",
-                    "schema": "schemas/1.0/ash-state.schema.json",
+                    "schema": "schemas/2.0/ash-state.schema.json",
                 },
                 {
                     "expected_failure": "UNDECLARED_RULE_ID",
                     "path": "undeclared-rule-id.json",
-                    "schema": "schemas/1.0/conformance-vector.schema.json",
+                    "schema": "schemas/2.0/conformance-vector.schema.json",
                 },
             ],
             "version": CONFORMANCE_VERSION,
@@ -982,8 +1075,8 @@ def build_conformance_corpus(root: Path, data: dict[str, Any]) -> None:
         },
     )
     (base / "README.md").write_text(
-        "# APS 1.0 Conformance Corpus\n\n"
-        "This directory contains deterministic implementation-neutral vectors for APS 1.0 release qualification.\n\n"
+        "# APS 2.0 Conformance Corpus\n\n"
+        "This directory contains deterministic implementation-neutral vectors for APS 2.0 development validation.\n\n"
         "Compare every declared expected field. Diagnostic expected_output is the complete inner record; the versioned schema transport wraps it as data and repeats its diagnostic_id as id. Required notes explain conditions, details hold semantic facts, and occurrence_metadata may be null. diagnostic-chains.jsonl additionally qualifies modern/legacy safety chains, containment management, operation-phase carry, and occurrence-invariant identity.\n\n"
         "Containment vectors declare initial mode and actual boundary/prevention/propagation evidence. A confirmed breach completes at frozen terminal SAFE_HALT; a prevented unauthorized attempt stays CONTAINED. After halt, calls return the preserved frozen snapshot without appending diagnostics.\n",
         encoding="utf-8", newline="\n",
@@ -1009,7 +1102,7 @@ def build_conformance_corpus(root: Path, data: dict[str, Any]) -> None:
     (base / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8", newline="\n")
 
 
-def product_manifest(source_commit: str) -> dict[str, Any]:
+def product_manifest(source_commit: str | None) -> dict[str, Any]:
     return {
         "canonical_data_version": CANONICAL_DATA_VERSION,
         "canonical_repository": "https://github.com/flynn33/ASH-Pattern-System",
@@ -1019,15 +1112,15 @@ def product_manifest(source_commit: str) -> dict[str, Any]:
         "license": PRODUCT_LICENSE,
         "product_identifier": PRODUCT_IDENTIFIER,
         "product_name": PRODUCT_NAME,
-        "release_tag": f"v{PRODUCT_VERSION}",
+        "release_tag": None,
         "schema_version": SCHEMA_VERSION,
         "source_commit": source_commit,
-        "status": "RELEASE_CANDIDATE",
+        "status": "IN_DEVELOPMENT",
         "version": PRODUCT_VERSION,
     }
 
 
-def build_root_documents(root: Path, source_commit: str) -> None:
+def build_root_documents(root: Path, source_commit: str | None) -> None:
     documents = {
         "VERSION": PRODUCT_VERSION + "\n",
         "LICENSE": (Path(__file__).resolve().parents[2] / "LICENSE").read_text(encoding="utf-8"),
@@ -1038,14 +1131,15 @@ def build_root_documents(root: Path, source_commit: str) -> None:
         "DEPRECATION-POLICY.md": "# Deprecation Policy\n\nDeprecated APS identifiers remain documented for at least one minor release unless a security issue requires earlier removal.\n",
         "MIGRATION-GUIDE.md": (Path(__file__).resolve().parents[2] / "MIGRATION-GUIDE.md").read_text(encoding="utf-8"),
         "RELEASE-PROCESS.md": (Path(__file__).resolve().parents[2] / "RELEASE-PROCESS.md").read_text(encoding="utf-8"),
-        "PRODUCT-STATUS.md": "# Product Status\n\nStatus: `RELEASE_CANDIDATE`\n\nFinal release requires all technical gates plus owner-approved license and publication approval.\n",
-        "NORMATIVE-ARTIFACT-INDEX.md": "# Normative Artifact Index\n\nThe machine-readable index lives at `canonical-data/1.0/normative-artifact-index.json`.\n",
+        "PRODUCT-STATUS.md": "# Product Status\n\nStatus: `IN_DEVELOPMENT`\n\nFinal release requires all technical gates plus owner-approved license and publication approval.\n",
+        "NORMATIVE-ARTIFACT-INDEX.md": "# Normative Artifact Index\n\nThe machine-readable index lives at `canonical-data/2.0/normative-artifact-index.json`.\n",
+        "NOTICE": (Path(__file__).resolve().parents[2] / "NOTICE").read_text(encoding="utf-8"),
         "NOTICE.md": (Path(__file__).resolve().parents[2] / "NOTICE.md").read_text(encoding="utf-8"),
         "SECURITY.md": "# Security Policy\n\nReport vulnerabilities through the repository private security advisory mechanism or an owner-confirmed private contact before public disclosure.\n",
         "SUPPORT.md": "# Support Policy\n\nSupported requests include specification defects, conformance questions, security reports, and questions about the Apache License, Version 2.0. Downstream implementation defects belong to their implementation repository.\n",
         "CONTRIBUTING.md": "# Contributing\n\nContributions must preserve canonical APS semantics, include verification evidence, respect compatibility policy, and avoid platform implementation code in this canonical repository.\n",
         "CODE_OF_CONDUCT.md": "# Code of Conduct\n\nParticipation requires professional, respectful collaboration. Report conduct issues through an owner-confirmed repository contact.\n",
-        "CITATION.cff": f"cff-version: 1.2.0\nmessage: \"If you use this specification, cite it as below.\"\ntitle: \"ASH Pattern System\"\nauthors:\n  - family-names: \"Daley\"\n    given-names: \"James\"\nversion: \"{PRODUCT_VERSION}\"\nrepository-code: \"https://github.com/flynn33/ASH-Pattern-System\"\nlicense: Apache-2.0\n",
+        "CITATION.cff": (Path(__file__).resolve().parents[2] / "CITATION.cff").read_text(encoding="utf-8"),
     }
     for relative, text in documents.items():
         path = root / relative
@@ -1063,6 +1157,18 @@ def build_examples(root: Path) -> None:
     }
     invalid = {"state_signature": "00000000"}
     write_json(root / "examples/valid/ash-state-minimal.json", valid)
+    for name in REGISTRY_SCHEMAS:
+        row = _registry_wrappers(name)[0 if name == "codeword-set" else 9]
+        write_json(root / f"examples/valid/{name}.json", row)
+    stale = _registry_wrappers("codeword")[9]
+    stale["data"].update(signature="100110010", bits=list(bits("100110010")))
+    write_json(root / "examples/invalid/codeword-legacy.json", stale)
+    wrong = _registry_wrappers("transition-entry")[9]
+    wrong["id"] = "APS-TRANSITION-CW-08"
+    write_json(root / "examples/invalid/transition-entry-id.json", wrong)
+    duplicate = _registry_wrappers("codeword-set")[0]
+    duplicate["data"]["codewords"][9] = duplicate["data"]["codewords"][8]
+    write_json(root / "examples/invalid/codeword-set-duplicate.json", duplicate)
     write_json(root / "examples/invalid/ash-state-too-short.json", invalid)
     chain = diagnostic_chain_vectors()[0]["expected_output"]["records"]
     for name, record in (("diagnostic-root", chain[0]), ("diagnostic-child", chain[1])):
@@ -1089,19 +1195,22 @@ def build_examples(root: Path) -> None:
         root / "examples/invalid/manifest.json",
         {
             "examples": [
+                {"path": "codeword-legacy.json", "reason": "Old mask changes the eighth coordinate", "schema": "schemas/2.0/codeword.schema.json"},
+                {"path": "codeword-set-duplicate.json", "reason": "Duplicate mask replaces a required record", "schema": "schemas/2.0/codeword-set.schema.json"},
+                {"path": "transition-entry-id.json", "reason": "Wrapper ID differs from transition ID", "schema": "schemas/2.0/transition-entry.schema.json"},
                 {
                     "path": "ash-state-too-short.json",
                     "reason": "state_signature must contain exactly nine binary characters",
-                    "schema": "schemas/1.0/ash-state.schema.json",
+                    "schema": "schemas/2.0/ash-state.schema.json",
                 },
-                {"path": "diagnostic-empty-notes.json", "reason": "Diagnostic notes must explain the condition", "schema": "schemas/1.0/diagnostic-envelope.schema.json"},
-                {"path": "diagnostic-missing-details.json", "reason": "Diagnostic details are required even when empty", "schema": "schemas/1.0/diagnostic-envelope.schema.json"},
+                {"path": "diagnostic-empty-notes.json", "reason": "Diagnostic notes must explain the condition", "schema": "schemas/2.0/diagnostic-envelope.schema.json"},
+                {"path": "diagnostic-missing-details.json", "reason": "Diagnostic details are required even when empty", "schema": "schemas/2.0/diagnostic-envelope.schema.json"},
             ]
         },
     )
 
 
-def build_product_tree(root: Path, *, source_commit: str) -> None:
+def build_product_tree(root: Path, *, source_commit: str | None) -> None:
     build_root_documents(root, source_commit)
     build_schemas(root)
     data = build_canonical_data(root)
@@ -1143,10 +1252,14 @@ def verify_product_tree(root: Path) -> dict[str, Any]:
         if not path.is_file():
             errors.append(f"missing canonical data: {path}")
             continue
-        actual = json.loads(path.read_text(encoding="utf-8"))
-        key = name if name != "transitions" else "transitions"
-        if len(actual[key]) != count:
+        actual = load_json_file(path, errors)
+        if not isinstance(actual, dict) or not isinstance(actual.get(name), list) or len(actual[name]) != count:
             errors.append(f"canonical data count mismatch for {name}")
+        elif canonical_json(actual) != canonical_json(data[name]):
+            errors.append(f"canonical data content mismatch for {name}")
+    properties_path = root / "canonical-data" / CANONICAL_DATA_VERSION / "mathematical-properties.json"
+    if canonical_json(load_json_file(properties_path, errors)) != canonical_json(data["mathematical-properties"]):
+        errors.append("mathematical properties mismatch")
     if data["mathematical-properties"]["transformation_vector_count"] != 8192:
         errors.append("transformation vector count mismatch")
     conformance_manifest = root / "conformance" / CONFORMANCE_VERSION / "manifest.json"
@@ -1168,6 +1281,7 @@ def verify_product_tree(root: Path) -> dict[str, Any]:
         if not invalid_manifest.is_file():
             errors.append("missing invalid conformance manifest")
     errors.extend(validate_conformance_semantics(root))
+    errors.extend(validate_schema_surfaces(root))
     return {"errors": errors}
 
 
@@ -1200,8 +1314,11 @@ def validate_instance(instance: Any, schema: dict[str, Any], location: str) -> l
 
     if "const" in schema and instance != schema["const"]:
         errors.append(f"{location}: expected constant {schema['const']!r}")
-    if "enum" in schema and instance not in schema["enum"]:
-        errors.append(f"{location}: value is not in enum")
+    if "enum" in schema:
+        # Python equality aliases booleans and integers, even inside records.
+        encoded = canonical_json(instance)
+        if not any(encoded == canonical_json(option) for option in schema["enum"]):
+            errors.append(f"{location}: value is not in enum")
 
     if isinstance(instance, str):
         if "minLength" in schema and len(instance) < int(schema["minLength"]):
@@ -1263,8 +1380,11 @@ def validate_schema_surfaces(root: Path) -> list[str]:
             continue
         schema = load_json_file(path, errors)
         if not isinstance(schema, dict):
+            errors.append(f"{path}: expected schema object")
             continue
         schemas[name] = schema
+        if name in REGISTRY_SCHEMAS and canonical_json(schema) != canonical_json(schema_for(name)):
+            errors.append(f"{path}: schema differs from canonical registry")
         if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
             errors.append(f"{path}: wrong or missing Draft 2020-12 meta-schema")
         schema_id = schema.get("$id")
@@ -1282,8 +1402,13 @@ def validate_schema_surfaces(root: Path) -> list[str]:
     product_manifest = load_json_file(product_manifest_path, errors)
     if isinstance(product_manifest, dict) and "product-manifest" in schemas:
         errors.extend(validate_instance(product_manifest, schemas["product-manifest"], "product-manifest.json"))
+        if product_manifest.get("status") != "IN_DEVELOPMENT":
+            for field in ("source_commit", "release_tag"):
+                if not isinstance(product_manifest.get(field), str):
+                    errors.append(f"product-manifest.json: {field} required outside development")
 
     valid_examples = {
+        **{root / f"examples/valid/{name}.json": name for name in REGISTRY_SCHEMAS},
         root / "examples" / "valid" / "ash-state-minimal.json": "ash-state",
         root / "examples" / "valid" / "diagnostic-root.json": "diagnostic-envelope",
         root / "examples" / "valid" / "diagnostic-child.json": "diagnostic-envelope",
@@ -1293,7 +1418,7 @@ def validate_schema_surfaces(root: Path) -> list[str]:
     }
     for path, schema_name in valid_examples.items():
         instance = load_json_file(path, errors)
-        if instance is None or schema_name not in schemas:
+        if schema_name not in schemas:
             continue
         for error in validate_instance(instance, schemas[schema_name], path.relative_to(root).as_posix()):
             errors.append(error)
@@ -1441,7 +1566,6 @@ def validate_release_outputs(root: Path, expected_source_commit: str | None = No
 def release_readiness_errors(root: Path, expected_source_commit: str | None = None) -> list[str]:
     errors = []
     errors.extend(verify_product_tree(root)["errors"])
-    errors.extend(validate_schema_surfaces(root))
     errors.extend(validate_rule_registry_surfaces(root))
     errors.extend(validate_traceability_surfaces(root))
     errors.extend(validate_release_outputs(root, expected_source_commit))
@@ -1527,14 +1651,14 @@ def release_manifest(staging_root: Path, archive_result: dict[str, Any], *, sour
         "product_identifier": PRODUCT_IDENTIFIER,
         "product_name": PRODUCT_NAME,
         "release_gate_results": {
-            "archive_reproducibility": "PASS",
-            "canonical_data": "PASS",
-            "conformance_corpus": "PASS",
+            "archive_reproducibility": "NOT_RECORDED",
+            "canonical_data": "NOT_RECORDED",
+            "conformance_corpus": "NOT_RECORDED",
         },
-        "release_tag": f"v{PRODUCT_VERSION}",
+        "release_tag": None,
         "schema_version": SCHEMA_VERSION,
         "source_commit": source_commit,
-        "status": "RELEASE_CANDIDATE",
+        "status": "IN_DEVELOPMENT",
         "version": PRODUCT_VERSION,
     }
 

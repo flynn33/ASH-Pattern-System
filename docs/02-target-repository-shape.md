@@ -15,7 +15,8 @@ ash-pattern-system/
 ├── COMPATIBILITY.md
 ├── DEPRECATION-POLICY.md
 ├── MIGRATION-GUIDE.md
-├── LICENSE.md
+├── LICENSE
+├── NOTICE
 ├── NOTICE.md
 ├── SECURITY.md
 ├── SUPPORT.md
@@ -23,11 +24,11 @@ ash-pattern-system/
 ├── CODE_OF_CONDUCT.md
 ├── CITATION.cff
 ├── schemas/
-│   └── 1.0/
+│   └── 2.0/
 ├── canonical-data/
-│   └── 1.0/
+│   └── 2.0/
 ├── conformance/
-│   └── 1.0/
+│   └── 2.0/
 ├── examples/
 │   ├── valid/
 │   └── invalid/
@@ -207,7 +208,7 @@ Contains repository rules, coding-agent handoff rules, and math-change note requ
 
 ### `completion-evidence/`
 
-Contains the protected-surface baseline and dated governance verification evidence (local verification, owner server-side steps, pinned actions, and recorded ruleset evidence) that support the gate-integrity controls.
+The current matrix tracks 2.0. The previous reports and governance evidence are preserved in the 1.0 history.
 
 ## Exclusions from this repository shape
 

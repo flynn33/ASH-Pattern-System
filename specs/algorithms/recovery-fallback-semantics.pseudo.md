@@ -1,4 +1,4 @@
-# Recovery and Fallback Semantics — canonical specification (1.0 release candidate)
+# Recovery and Fallback Semantics — canonical specification (2.0 development)
 
 ## Purpose
 
