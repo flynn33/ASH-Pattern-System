@@ -16,7 +16,7 @@ The codeword set is the algebraic structure that governs all state transformatio
 
 ## Canonical basis
 
-The canonical codeword set is defined by six basis-reference vectors, of which four are linearly independent:
+The first four vectors form a basis for the canonical code. The final two are included for reference.
 
 - `(1, 1, 1, 1, 0, 0, 0, 0, 0)` — weight 4
 - `(1, 1, 0, 0, 1, 1, 0, 0, 0)` — weight 4
@@ -48,11 +48,11 @@ g3 = (1, 0, 1, 0, 1, 0, 1, 0, 0)
 g4 = (1, 0, 0, 1, 1, 0, 0, 0, 1)
 ```
 
-The remaining two listed vectors are linearly dependent:
+The remaining two vectors are linearly independent of each other. Both lie in the span of the four generators, so neither increases the dimension.
 
 ```text
-g5 = (1, 1, 1, 1, 1, 1, 1, 0, 1)   — equal to g1 ⊕ g6
-g6 = (0, 0, 0, 0, 1, 1, 1, 0, 1)   — equal to g1 ⊕ g5
+g5 = (1, 1, 1, 1, 1, 1, 1, 0, 1)   — equal to g2 ⊕ g3 ⊕ g4
+g6 = (0, 0, 0, 0, 1, 1, 1, 0, 1)   — equal to g1 ⊕ g2 ⊕ g3 ⊕ g4
 ```
 
 ## Exhaustive enumeration

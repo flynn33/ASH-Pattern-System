@@ -7,7 +7,7 @@
   "canonical-data/2.0/mathematical-properties.json": "a4a8d9ce2684307a827ec12c6040e91876afbd899b32dd599afac30621e0273c",
   "canonical-data/2.0/rule-registry.json": "65398d29701bdf7b02ed1a00c9b184460789160d6da06812568e9df4a474bff8",
   "specs/core/ash-state-space.pseudo.md": "c4518ca67848c6503bc0cb00cce31317c6d9210dd5763917b956920d1da5a5ad",
-  "specs/core/codeword-set.pseudo.md": "b8a3cdafabd2dc3e8690255fd8a235116371bd9e2ad2e87089559e2c484ede05",
+  "specs/core/codeword-set.pseudo.md": "df616a08b69bbc74ac49cb6daaeb9aa06c17074b6bbe65b5fa9078f434653250",
   "specs/core/state-admissibility.pseudo.md": "2268e3437bb18494ec7d77226f6a641b3557bf86c76f9ac7d2d8738c67c9a296",
   "specs/core/system-state-classification.pseudo.md": "60aca83b62498243ef6f0ec212625ec3a3450f28f5cdcf36d46b8614c54790cd",
   "specs/registries/fallback-policy-registry.md": "a902953dd49286096a663d64bf42eb86412bfee10425cdac3575aaefdd1af9af",

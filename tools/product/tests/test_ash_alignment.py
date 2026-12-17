@@ -1,7 +1,9 @@
 """Cross-check the local APS 2.0 profile with the supplied ASH-Model 1.1.0 tables."""
 
+from collections import Counter
 import csv
 from fractions import Fraction
+from itertools import combinations
 import json
 from pathlib import Path
 import re
@@ -27,6 +29,25 @@ def table(name):
 
 
 class ModelAlignmentTests(unittest.TestCase):
+    def test_printed_generators_and_doubly_even_code(self):
+        spec = (ROOT / "specs/core/codeword-set.pseudo.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^g(\d+) = \(([01](?:, [01]){8})\)", spec, re.MULTILINE)
+        self.assertEqual(list("123456"), [label for label, _ in rows])
+        g1, g2, g3, g4, g5, g6 = [int(bits.replace(", ", ""), 2) for _, bits in rows]
+        self.assertEqual(g5, g2 ^ g3 ^ g4)
+        self.assertEqual(g6, g1 ^ g2 ^ g3 ^ g4)
+        self.assertEqual(4, len({0, g5, g6, g5 ^ g6}))
+
+        span = {0}
+        for generator in (g1, g2, g3, g4):
+            span |= {word ^ generator for word in span}
+        self.assertEqual(16, len(span))
+        self.assertEqual(sorted(f"{word:09b}" for word in span),
+                         [row["signature"] for row in table("codewords")])
+        self.assertEqual({0: 1, 4: 14, 8: 1}, Counter(word.bit_count() for word in span))
+        distances = Counter((x ^ y).bit_count() for x, y in combinations(span, 2))
+        self.assertEqual({4: 112, 8: 8}, distances)
+
     def test_exact_codewords_spec_and_records(self):
         words = [row["codeword"] for row in read_csv("ash-model-codewords.csv")]
         self.assertEqual(tuple(words), aps_product.canonical_codewords())
